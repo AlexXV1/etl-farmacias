@@ -36,7 +36,7 @@ Qué hace (todo idempotente):
    enviarla: el servidor nunca recibe el texto plano.
 3. **Como dueño de la base** (el rol de aplicación de la E2) aplica, en una sola transacción:
    - `sql/01_esquema_bi.sql`: esquema `bi`;
-   - `sql/02_vistas_bi.sql`: las 10 vistas (ver `DISENO_BI.md` §11);
+   - `sql/02_vistas_bi.sql`: las 10 vistas;
    - `sql/03_permisos_bi.sql`: `CONNECT` en la base, `USAGE` en `bi`, `SELECT` en sus vistas y privilegios por defecto para las
      vistas futuras.
 4. **Verifica** y termina con código 0 solo si todo está bien. Con `--solo-verificar` hace solo este paso, sin crear ni modificar nada.

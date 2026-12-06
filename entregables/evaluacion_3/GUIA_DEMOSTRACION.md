@@ -38,7 +38,7 @@ Resultado **TODO OK**.
 - **Vacío de verdad:** las vistas parten vacías porque la base es nueva, no porque se haya ocultado nada.
 - **ETL real:** al ejecutar el ETL se consultan las APIs reales (MINSAL Farmanet y DPA).
 - **Datos del momento:** la demostración carga **una foto nueva del día**. Sus valores pueden diferir de los del último corte de
-  producción, porque la fuente cambia durante el día (ver `HALLAZGOS.md` H3).
+  producción, porque la fuente cambia durante el día.
 
 ## 2. Preparación previa (antes de la clase, unos 5 minutos)
 
@@ -87,7 +87,7 @@ Capturas de este estado: `evidencia/demo/1_antes_vacio/`.
 | 6 | Comprobar que los KPI se actualizaron | Dashboard | Encabezado con el corte, la hora de la foto y la hora de la recarga; tarjetas con valor, estado y meta; barras por región |
 | 7 | Recorrer las 3 vistas | Analysis (filtrar una región) → Reporting | Los filtros se mantienen entre hojas; Reporting exporta lo filtrado |
 | 8 | **Trazabilidad de un KPI** (ej. IND01) | Ver §5 | De la tarjeta al SQL |
-| 9 | Decisión asociada | Ficha del KPI (campo «Decisión») y `HALLAZGOS.md` | Ver §5 |
+| 9 | Decisión asociada | Ficha del KPI (campo «Decisión») | Ver §5 |
 | 10 | Verificación automática (opcional) | `demo.ps1 recargar` | Recarga por la Engine API y compara tarjetas, barras y curva con SQL: **TODO OK** |
 
 Todos los comandos se ejecutan desde la raíz del proyecto, en PowerShell, con

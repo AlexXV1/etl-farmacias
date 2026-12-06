@@ -5,8 +5,6 @@ en la terminal. Usa solo datos reales de las vistas `bi.*`, las mismas que lee l
 programa muestra el bloque **«Origen»**: qué consultas se ejecutaron, sobre qué vistas y con qué SQL exacto. En el chat web,
 además, dibuja los datos que devolvió cada consulta: tarjetas de KPI, barras por región y la evolución entre cortes.
 
-Diseño, alternativas evaluadas y riesgos: `../PROPUESTA_AGENTE.md`.
-
 ## 1. Cómo funciona
 
 ```text

@@ -86,8 +86,6 @@ Todas las hojas comparten el mismo **encabezado**:
 - *Limpiar filtros*;
 - filtro **Corte**.
 
-Paleta, distribución y cambios visuales: `REDISENO_VISUAL.md`.
-
 ## Reglas de cálculo
 
 - **Los KPI no se recalculan en Qlik:** las tarjetas leen `[KPI valor]`, que viene de `mart.indicador_valor`, y lo muestran como
@@ -109,4 +107,4 @@ Paleta, distribución y cambios visuales: `REDISENO_VISUAL.md`.
 - Rediseño visual revisado con capturas reales (`evidencia/capturas/`).
 - La descarga real a Excel se probó y quedó como evidencia: `evidencia/interaccion/calculo_kpi_descargado.xlsx`, 25 filas = 5 KPI
   × 5 cortes.
-- Pruebas completas y demostración: `PRUEBAS_E3.md` y `GUIA_DEMOSTRACION.md`.
+- Demostración: `GUIA_DEMOSTRACION.md`.

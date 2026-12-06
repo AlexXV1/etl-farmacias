@@ -124,26 +124,21 @@ El agente responde preguntas en lenguaje natural sobre los indicadores, en un ch
 
 Requisitos (clave de la API en `GEMINI_API_KEY`, que no se guarda en el repositorio), seguridad y pruebas:
 **`agente/README_AGENTE.md`**.
-Diseño y alternativas evaluadas (incluido WhatsApp): **`PROPUESTA_AGENTE.md`**.
 
 ## 7. Contenido de esta carpeta
 
 | Ruta | Contenido |
 |---|---|
-| `FASE_0_DIAGNOSTICO.md` | Inspección de la E2 y viabilidad (Fase 0) |
-| `DISENO_BI.md` | Perfiles de usuario, necesidades, KPI y fichas, arquitectura y diseño DAR (Fase 1) |
 | `README_CONEXION_BI.md` | Capa `bi`, rol `bi_lector` y conexión de Qlik (Fase 2) |
 | `qlik/` | Copia de la app (`Farmacias Chile DAR.qvf`), script de carga (`carga_farmacias.qvs`), propiedades base y `README_APP_QLIK.md` (Fase 3) |
-| `REDISENO_VISUAL.md` | Paleta, distribución y cambios visuales de las vistas |
-| `HALLAZGOS.md` | 3 hallazgos con datos reales, limitaciones y decisiones (Fase 4) |
-| `PRUEBAS_E3.md` | Pruebas A–F y su evidencia (Fase 5) |
 | `GUIA_DEMOSTRACION.md` · `demo/` | Demostración aislada (Fase 5) |
 | `sql/` | `01`–`03`: capa BI. `04`: consultas de los hallazgos |
 | `scripts/` | Construcción de la app, verificaciones, pruebas, capturas y consultas (ver el encabezado de cada script) |
 | `evidencia/` | Salidas de cada script, capturas (`capturas/`, `capturas/antes/`, `demo/`) y descarga de prueba |
-| `informe/` · `presentacion/` | Informe y presentación finales |
-| `PROPUESTA_AGENTE.md` · `agente/` | Agente conversacional opcional: diseño, código, pruebas y `README_AGENTE.md` (Fase 9) |
-| `MATRIZ_CUMPLIMIENTO_E3.md` | Requisito por requisito de la pauta, con su evidencia |
+| `agente/` | Agente conversacional opcional: código, chat web, pruebas y `README_AGENTE.md` (Fase 9) |
+
+El informe, la presentación y la documentación de diseño, hallazgos y pruebas se entregan por separado: no están en
+este repositorio.
 
 ## 8. Problemas conocidos
 
@@ -158,7 +153,5 @@ Diseño y alternativas evaluadas (incluido WhatsApp): **`PROPUESTA_AGENTE.md`**.
   - «Sin establecimiento publicado» no equivale a «sin oferta real»;
   - los cortes no son consecutivos;
   - no hay datos de población.
-  
-  Ver `HALLAZGOS.md` y `DISENO_BI.md` §14.
 - **La demostración necesita internet:** el ETL consulta las APIs de MINSAL y DPA. Plan alternativo en `GUIA_DEMOSTRACION.md`
   §8.
