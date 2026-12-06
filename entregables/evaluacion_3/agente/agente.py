@@ -5,7 +5,7 @@ Usa la API de Google Gemini (capa gratuita, SDK oficial google-genai) con el cic
   bi_lector -> el modelo redacta la respuesta con la cifra y su fuente -> el script imprime el bloque «Origen» con el
   SQL exacto ejecutado (lo escribe el programa, no el modelo).
 
-Uso, desde la raíz del proyecto (con la clave en la variable de entorno GEMINI_API_KEY de esa ventana de PowerShell):
+Uso, desde la raíz del proyecto (con la clave en GEMINI_API_KEY, ya sea en PowerShell o en entregables/evaluacion_3/.env):
     .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\agente.py                       # conversación
     .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\agente.py "¿Cuánto vale IND01?"  # una sola pregunta
     ... --demo              # base AISLADA de la demostración (127.0.0.1:5434)
@@ -13,8 +13,8 @@ Uso, desde la raíz del proyecto (con la clave en la variable de entorno GEMINI_
     ... --listar-modelos    # modelos que la clave puede usar
     ... --registro ruta.md  # además, guarda preguntas, respuestas y origen en un archivo
 
-La clave se crea en Google AI Studio. Este script solo la lee de GEMINI_API_KEY para crear el cliente: no la imprime
-ni la guarda.
+La clave se crea en Google AI Studio. Este script la lee de GEMINI_API_KEY (entorno primero, luego
+entregables/evaluacion_3/.env) solo para crear el cliente: no la imprime ni la guarda.
 """
 from __future__ import annotations
 
@@ -41,9 +41,19 @@ import herramientas  # noqa: E402
 for _registro in ("httpx2", "httpx", "google_genai"):
     logging.getLogger(_registro).setLevel(logging.WARNING)
 
+def leer_secreto(nombre: str) -> str:
+    """Lee una clave o token desde el entorno o, si falta, desde entregables/evaluacion_3/.env (sin imprimirlo)."""
+    valor = os.environ.get(nombre, "").strip()
+    if not valor:
+        valor = herramientas.read_dotenv(herramientas.E3_DIR / ".env").get(nombre, "").strip()
+    if len(valor) >= 2 and valor[0] == valor[-1] and valor[0] in ("'", '"'):
+        valor = valor[1:-1].strip()
+    return valor
+
+
 # gemini-2.5-flash dejó de servirse el 01-12-2026 y Google redirige sus llamadas a gemini-3.5-flash-lite
 # (https://ai.google.dev/gemini-api/docs/deprecations); por eso ese es el modelo por defecto.
-MODELO_POR_DEFECTO = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
+MODELO_POR_DEFECTO = leer_secreto("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 MAX_PASOS = 8                # llamadas al modelo por pregunta (cada una puede pedir varias herramientas)
 # Respuestas vacías que se reintentan (el modelo armó mal la llamada a una herramienta, por ejemplo); cuentan como paso.
 FINES_REINTENTABLES = {"MALFORMED_FUNCTION_CALL", "UNEXPECTED_TOOL_CALL", "MALFORMED_RESPONSE", "OTHER"}
@@ -128,10 +138,11 @@ def _declaraciones() -> list[types.FunctionDeclaration]:
 
 
 def crear_cliente() -> genai.Client:
-    clave = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not clave:
-        raise RuntimeError("Falta la variable de entorno GEMINI_API_KEY. En esta ventana de PowerShell: "
-                           "$env:GEMINI_API_KEY = \"<clave de Google AI Studio>\"")
+    clave = leer_secreto("GEMINI_API_KEY")
+    if not clave or clave.startswith(("cambiar_", "<", "PEGA_")):
+        raise RuntimeError(
+            "Falta GEMINI_API_KEY. Agrégala en entregables/evaluacion_3/.env (GEMINI_API_KEY=...) "
+            "o en esta ventana de PowerShell: $env:GEMINI_API_KEY = \"<clave de Google AI Studio>\"")
     return genai.Client(api_key=clave, http_options=types.HttpOptions(
         timeout=120_000,
         # El SDK reintenta solo los errores transitorios del servidor (500/502/503/504: "modelo sobrecargado").

@@ -1,0 +1,41 @@
+Pruebas del bot de Telegram (127.0.0.1:5433/farmacias)
+
+1. Configuración .env.example y seguridad de secretos
+  [OK]    .env.example declara las 4 variables esperadas
+  [OK]    .env.example pasa la validación de scripts/preparar_bi.py (sin 'cambiar_*' extra)
+  [OK]    buscar_secretos.py audita TOKEN, KEY y PASSWORD
+
+2. Lectura de secretos (agente.leer_secreto)
+  [OK]    lee GEMINI_API_KEY desde .env y limpia comillas
+  [OK]    la variable de entorno tiene prioridad sobre .env
+  [OK]    crear_cliente indica .env y PowerShell si falta la clave
+  [OK]    ClienteTelegram._sanitizar oculta el token de Telegram
+
+3. Formato HTML y límite de 4.096 caracteres
+  [OK]    markdown_a_html escapa < y & y convierte **negrita** y `código`
+  [OK]    partir_mensaje divide texto largo en 7 trozos <= 1000 chars sin perder contenido
+
+4. Generación de gráficos PNG (graficos.py)
+  [OK]    PNG válido kpi_5.png (1140x887 px, 189,654 bytes)
+  [OK]    PNG válido kpi_1.png (1080x469 px, 78,434 bytes)
+  [OK]    PNG válido regiones_16.png (1180x939 px, 174,718 bytes)
+  [OK]    PNG válido region_1.png (1080x412 px, 89,140 bytes)
+  [OK]    PNG válido evolucion_ind02.png (1140x557 px, 58,427 bytes)
+  [OK]    PNG válido evolucion_1_corte.png (1140x557 px, 58,427 bytes)
+  [OK]    PNG válido cortes.png (1080x250 px, 38,765 bytes)
+
+5. Flujo completo de BotTelegram (SDK real + modelo simulado)
+  [OK]    usuario no autorizado (999) es bloqueado y recibe su ID
+  [OK]    /mi_id y /start responden con ID y teclado inline
+  [OK]    /kpi envía gráfico PNG y resumen con botones sin llamar a Gemini
+  [OK]    muestra typing, actualiza progreso y borra mensaje temporal
+  [OK]    responde con bloque «Origen» plegable + SQL real + gráfico PNG de regiones
+  [OK]    mantiene conversaciones separadas por chat_id
+  [OK]    /nueva reinicia la sesión del chat_id
+  [OK]    botón inline kpi:IND03 responde callback y envía respuesta + PNG
+  [OK]    candado por chat_id rechaza pregunta simultánea
+  [OK]    rechaza > 600 caracteres, maneja mensajes no textuales e informa cuota diaria
+  [OK]    ningún secreto (Gemini, Telegram ni bi_lector) aparece en respuestas ni logs
+
+Resultado: 27 de 27 controles OK
+TODO OK

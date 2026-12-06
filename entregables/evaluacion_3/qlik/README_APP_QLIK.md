@@ -25,7 +25,12 @@ Requisitos:
 ```powershell
 .\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py                 # todo
 .\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py --etapas carga   # solo recargar
+.\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py --app "<ruta>\Farmacias Chile DAR.qvf"
 ```
+
+> **Si Documentos está en OneDrive:** el script busca por defecto en `%USERPROFILE%\Documents\Qlik\Sense\Apps\Farmacias Chile DAR.qvf`.
+> Verifica la ruta real en PowerShell con `Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Qlik\Sense\Apps\Farmacias Chile DAR.qvf"`
+> y pásala con `--app`, o edita `APP_POR_DEFECTO` en `entregables/evaluacion_3/scripts/construir_app_qlik.py` (línea 39).
 
 Etapas y comportamiento:
 - **Etapas:** (1) **carga**, (2) **maestros** (medidas maestras) y (3) **hojas**.

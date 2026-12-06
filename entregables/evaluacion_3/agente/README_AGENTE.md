@@ -1,14 +1,14 @@
 # Agente conversacional — desafío opcional de la E3
 
-El agente responde en lenguaje natural preguntas sobre los indicadores de «Farmacias Chile DAR», en un **chat web local** o
-en la terminal. Usa solo datos reales de las vistas `bi.*`, las mismas que lee la app de Qlik. Después de cada respuesta, el
-programa muestra el bloque **«Origen»**: qué consultas se ejecutaron, sobre qué vistas y con qué SQL exacto. En el chat web,
-además, dibuja los datos que devolvió cada consulta: tarjetas de KPI, barras por región y la evolución entre cortes.
+El agente responde en lenguaje natural preguntas sobre los indicadores de «Farmacias Chile DAR», en un **chat web local**,
+en **Telegram** o en la terminal. Usa solo datos reales de las vistas `bi.*`, las mismas que lee la app de Qlik. Después de
+cada respuesta, el programa muestra el bloque **«Origen»**: qué consultas se ejecutaron, sobre qué vistas y con qué SQL
+exacto. En el chat web dibuja los datos de cada consulta; en Telegram envía esos mismos gráficos como imágenes PNG.
 
 ## 1. Cómo funciona
 
 ```text
-Pregunta (chat web en 127.0.0.1:8765, o terminal)
+Pregunta (chat web en 127.0.0.1:8765, Telegram long polling, o terminal)
    │
    ▼
 agente.py ── API de Google Gemini, capa gratuita (gemini-3.5-flash-lite) ── el modelo decide qué herramienta usar
@@ -17,19 +17,22 @@ agente.py ── API de Google Gemini, capa gratuita (gemini-3.5-flash-lite) ─
 herramientas.py: valida parámetros → SELECT fijo y parametrizado sobre bi.* → usuario bi_lector, solo lectura, 5 s
    │
    ▼
-Resultado al modelo → respuesta con cifra, corte y vista → bloque «Origen» (y, en el chat web, los datos dibujados) armado por el programa
+Resultado al modelo → respuesta con cifra, corte y vista → bloque «Origen» (y gráficos en web / PNG en Telegram)
 ```
 
 | Archivo | Contenido |
 |---|---|
-| `agente.py` | Interfaz de terminal y ciclo del agente: llama a la API, ejecuta las herramientas que pide el modelo y repite hasta la respuesta (máximo 8 pasos) |
+| `agente.py` | Interfaz de terminal y ciclo del agente: lee `GEMINI_API_KEY` (entorno o `.env`), llama a la API y ejecuta herramientas (máximo 8 pasos) |
 | `chat_web.py` | Servidor del chat web, solo en `127.0.0.1`. Usa el mismo ciclo de `agente.py`, con una conversación por pestaña del navegador |
+| `chat_telegram.py` | Bot de Telegram por *long polling* (`requests`), con sesión por `chat_id`, botones interactivos, bloque «Origen» plegable y gráficos PNG |
+| `graficos.py` | Genera los gráficos PNG (KPI, cobertura regional, evolución y cortes) con `Pillow` para el bot de Telegram |
 | `web/` | La página del chat (`index.html`, `chat.css`, `chat.js`), sin bibliotecas ni recursos externos |
 | `herramientas.py` | Las 7 consultas, la validación de parámetros y la conexión con `bi_lector` |
 | `probar_agente.py` | Pruebas: parte A sin el modelo y parte B con la batería de preguntas |
 | `probar_ciclo_simulado.py` | Prueba del ciclo con el SDK real y respuestas HTTP simuladas: sin red, sin clave y sin gastar cuota |
 | `probar_chat_web.py`, `navegar_chat_web.py` | Prueba del chat web con un modelo simulado y un navegador automatizado (Playwright), con capturas |
-| `requirements.txt` | `google-genai` 3.7.0 (SDK oficial de Google) |
+| `probar_chat_telegram.py` | Prueba del bot de Telegram sin red ni cuota (control de acceso, comandos, callbacks, concurrencia y PNGs) |
+| `requirements.txt` | `google-genai` 3.7.0 (SDK oficial de Google) y `pillow` 13.0.0 (gráficos PNG para Telegram) |
 
 **Las 7 herramientas** (no hay SQL libre):
 
@@ -55,11 +58,14 @@ Si nadie indica un corte, todas usan el último corte con KPI.
   ```
 - **Una clave gratuita de la API de Gemini**, creada en Google AI Studio (<https://aistudio.google.com/apikey>) con una
   cuenta de Google. No hace falta activar la facturación: sin ella, el proyecto queda en la capa gratuita y no se cobra nada.
-  La clave se define **solo en la ventana de PowerShell** donde se usa y no va en ningún archivo del proyecto:
+  Puede definirse en `entregables/evaluacion_3/.env` (`GEMINI_API_KEY=...`, archivo no versionado) o en la ventana de PowerShell
+  (la variable de sesión tiene prioridad):
 
   ```powershell
   $env:GEMINI_API_KEY = "<clave de Google AI Studio>"
   ```
+- **Para el bot de Telegram (opcional):** token entregado por `@BotFather` en `TELEGRAM_BOT_TOKEN` y, recomendado, los IDs
+  numéricos autorizados en `TELEGRAM_ALLOWED_USERS` (separados por coma), en `entregables/evaluacion_3/.env` o en PowerShell.
 
 ## 3. Uso
 
@@ -135,6 +141,26 @@ En el corte del 06-12-2026, 21 comunas de la Región Metropolitana tienen establ
 El texto de la respuesta lo redacta el modelo. El bloque «Origen», en cambio, lo arma el programa a partir de lo que realmente
 ejecutó. El SQL que muestra se puede copiar y ejecutar tal cual con `scripts/consultar_bi.py -c "…"`.
 
+### 3.3 Bot de Telegram
+
+```powershell
+.\.venv\Scripts\python.exe entregables\evaluacion_3\agente\chat_telegram.py
+
+# Opciones
+#   --demo                base AISLADA de la demostración (127.0.0.1:5434)
+#   --modelo ID           otro modelo de Gemini
+#   --esfuerzo minimal|low|medium|high
+#   --permitidos 123,456  restringir acceso a esos IDs de usuario de Telegram
+```
+
+El bot usa *long polling* sobre `requests` (sin abrir puertos ni túneles públicos), por lo que puede ejecutarse junto con
+`chat_web.py` en otra ventana de PowerShell (compartiendo la cuota de `GEMINI_API_KEY`, con un solo proceso de
+`chat_telegram.py` activo por token). Incluye:
+- **comandos:** `/start`, `/kpi` (envía gráfico PNG + resumen de los 5 KPI sin gastar cuota de Gemini), `/ejemplos` (botones
+  interactivos), `/nueva` (reinicia la conversación del chat), `/estado` y `/mi_id`;
+- **respuestas y gráficos:** cada consulta envía la respuesta con el bloque «Origen» plegable (`<blockquote expandable>`) y,
+  cuando aplica, las imágenes PNG generadas por `graficos.py` (tarjetas de KPI, barras regionales, evolución histórica y cortes).
+
 ## 4. Seguridad
 
 | Riesgo | Control |
@@ -144,7 +170,8 @@ ejecutó. El SQL que muestra se puede copiar y ejecutar tal cual con `scripts/co
 | Inyección SQL | SQL fijo; los valores viajan como parámetros y se validan contra listas cerradas. No existe una herramienta de SQL libre |
 | Respuestas inventadas | Las instrucciones exigen citar solo resultados de herramientas y rechazar lo que no cubren. El bloque «Origen» permite verificar cada cifra. La parte B prueba preguntas fuera de alcance |
 | Qué sale del computador | Solo la pregunta y los resultados de las consultas (datos públicos del MINSAL) viajan a la API de Gemini. En la capa gratuita, Google puede usar ese contenido para mejorar sus productos: por eso no se envía nada privado (ni credenciales ni datos personales) |
-| La clave de Gemini | Solo en la variable de entorno de la sesión; el programa no la imprime ni la guarda. En el chat web, nunca llega al navegador |
+| La clave de Gemini y token de Telegram | Se leen de variables de entorno o `entregables/evaluacion_3/.env` (no versionado); nunca llegan al navegador ni se imprimen. `ClienteTelegram` sanitiza el token de errores y logs; `buscar_secretos.py` audita `PASSWORD`, `KEY` y `TOKEN` |
+| Quién puede usar el bot de Telegram | `TELEGRAM_ALLOWED_USERS` (o `--permitidos`) restringe el bot a una lista blanca de IDs numéricos de Telegram para proteger la cuota gratuita |
 | Que otro equipo o página use el chat web | El servidor escucha solo en `127.0.0.1`. Rechaza cualquier otro nombre de host (403), lo que evita el *DNS rebinding*. Las llamadas a la API llevan un token aleatorio que cambia cada vez que arranca el servidor y exigen JSON |
 | Código inyectado en la página | El texto del modelo y de la pregunta se insertan como texto, nunca como HTML. La política de contenido (CSP) solo permite los scripts y estilos propios y ninguna conexión externa |
 
@@ -160,6 +187,10 @@ ejecutó. El SQL que muestra se puede copiar y ejecutar tal cual con `scripts/co
 # Chat web con un modelo simulado y Chrome automatizado (sin clave ni cuota; resultado en evidencia/fase9_chat_web.txt y
 # capturas en evidencia/chat_web/). El navegador lo maneja el Python del sistema, que tiene playwright.
 .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\probar_chat_web.py --evidencia
+
+# Bot de Telegram con modelo simulado (sin red ni cuota; resultado en evidencia/fase9_chat_telegram.txt y PNGs en
+# evidencia/chat_telegram/). Agregar --simular-base si PostgreSQL está apagado.
+.\.venv\Scripts\python.exe entregables\evaluacion_3\agente\probar_chat_telegram.py --evidencia
 
 # Partes A + B: batería de 12 preguntas con el modelo (requiere GEMINI_API_KEY; resultado en evidencia/fase9_agente.txt)
 .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\probar_agente.py --con-modelo --evidencia

@@ -30,7 +30,7 @@ APIs MINSAL / DPA ─► Airflow (DAGs de la E2) ─► PostgreSQL farmacias: ra
 | Archivo | Contenido | ¿Se versiona? |
 |---|---|---|
 | `.env` (raíz, de la E2) | Credenciales de PostgreSQL y Airflow, host y puerto de la base | **No** |
-| `entregables/evaluacion_3/.env` | `BI_LECTOR_PASSWORD`, contraseña del rol de lectura de Qlik. La crea `preparar_bi.py` con un valor aleatorio | **No** |
+| `entregables/evaluacion_3/.env` | `BI_LECTOR_PASSWORD` (creada por `preparar_bi.py`) y, opcionalmente, `GEMINI_API_KEY`, `TELEGRAM_BOT_TOKEN` y `TELEGRAM_ALLOWED_USERS` para el agente | **No** |
 | `entregables/evaluacion_3/.env.example` | Plantilla sin valores reales | Sí |
 
 **Permisos de `bi_lector`:**
@@ -64,6 +64,11 @@ Todo se ejecuta desde la raíz del proyecto, en PowerShell.
    ```powershell
    .\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py
    ```
+
+   > **Nota sobre OneDrive:** por defecto busca `%USERPROFILE%\Documents\Qlik\Sense\Apps\Farmacias Chile DAR.qvf`. Si tu
+   > carpeta Documentos está en OneDrive, verifica la ruta real en PowerShell con
+   > `Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Qlik\Sense\Apps\Farmacias Chile DAR.qvf"` y pásala con
+   > `--app "<ruta>\Farmacias Chile DAR.qvf"` o edita `APP_POR_DEFECTO` en `entregables/evaluacion_3/scripts/construir_app_qlik.py` (línea 39).
 
    Debe terminar en **«Resultado: TODO OK»**. Luego, en Qlik, volver al centro de control y abrir la app. Detalle en
    `qlik/README_APP_QLIK.md`.
@@ -111,18 +116,19 @@ Guía completa con lo que se ve y se dice en cada paso: **`GUIA_DEMOSTRACION.md`
 
 ## 6 b. Agente conversacional (desafío opcional)
 
-El agente responde preguntas en lenguaje natural sobre los indicadores, en un chat web local o en la terminal:
+El agente responde preguntas en lenguaje natural sobre los indicadores, en un chat web local, en Telegram o en la terminal:
 - usa la capa gratuita de la API de Google Gemini y 7 consultas fijas de solo lectura sobre `bi.*` con `bi_lector`;
-- muestra el SQL exacto de cada respuesta (bloque «Origen»); en el chat web, el programa además dibuja los datos que
-  devolvió cada consulta.
+- muestra el SQL exacto de cada respuesta (bloque «Origen»); en el chat web dibuja los datos de cada consulta y en Telegram
+  envía los gráficos como imágenes PNG.
 
 ```powershell
 .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\chat_web.py        # chat web en http://127.0.0.1:8765/
+.\.venv\Scripts\python.exe entregables\evaluacion_3\agente\chat_telegram.py   # bot de Telegram (long polling)
 .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\agente.py          # terminal
-# en ambos, --demo usa la base aislada
+# en todos, --demo usa la base aislada
 ```
 
-Requisitos (clave de la API en `GEMINI_API_KEY`, que no se guarda en el repositorio), seguridad y pruebas:
+Requisitos (claves en `entregables/evaluacion_3/.env` o en variables de entorno), seguridad y pruebas:
 **`agente/README_AGENTE.md`**.
 
 ## 7. Contenido de esta carpeta

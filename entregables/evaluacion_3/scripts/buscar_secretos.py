@@ -22,7 +22,7 @@ sys.path.insert(0, str(RAIZ))
 
 from src.config.settings import read_dotenv  # noqa: E402
 
-SENSIBLES = ("PASSWORD", "SECRET", "FERNET", "KEY", "AIRFLOW_CONN")
+SENSIBLES = ("PASSWORD", "SECRET", "FERNET", "KEY", "TOKEN", "AIRFLOW_CONN")
 APPS = Path(os.environ.get("USERPROFILE", "~")) / "Documents" / "Qlik" / "Sense" / "Apps"
 
 

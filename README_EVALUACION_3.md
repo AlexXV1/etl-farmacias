@@ -97,6 +97,26 @@ No modifica nada de la E2. Detalle: `entregables/evaluacion_3/README_CONEXION_BI
 .\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py
 ```
 
+> **Si tu carpeta Documentos está en OneDrive:** `construir_app_qlik.py` busca por defecto
+> `%USERPROFILE%\Documents\Qlik\Sense\Apps\Farmacias Chile DAR.qvf`, pero en equipos con OneDrive suele quedar en
+> `OneDrive\Documents` (o `OneDrive\Documentos`). Verifica tu ruta real en PowerShell antes de correrlo:
+>
+> ```powershell
+> $rutaQvf = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Qlik\Sense\Apps\Farmacias Chile DAR.qvf"
+> Test-Path $rutaQvf; $rutaQvf
+> ```
+>
+> Si la ruta incluye `OneDrive` (o difiere de la ruta por defecto), tienes dos opciones:
+> 1. **Sin editar código (flag `--app`):**
+>    ```powershell
+>    .\.venv\Scripts\python.exe entregables\evaluacion_3\scripts\construir_app_qlik.py --app "$rutaQvf"
+>    ```
+>    *(También puedes pasar la ruta explícita, p. ej. `"$env:USERPROFILE\OneDrive\Documents\Qlik\Sense\Apps\Farmacias Chile DAR.qvf"`.)*
+> 2. **Editando la ruta por defecto una sola vez:** abre `entregables/evaluacion_3/scripts/construir_app_qlik.py` (línea 39) y ajusta `APP_POR_DEFECTO` agregando `"OneDrive"`:
+>    ```python
+>    APP_POR_DEFECTO = Path(os.environ.get("USERPROFILE", "~")) / "OneDrive" / "Documents" / "Qlik" / "Sense" / "Apps" / "Farmacias Chile DAR.qvf"
+>    ```
+
 El script copia el script de carga, recarga los datos, crea las medidas y las 4 hojas, y comprueba que lo que muestra Qlik es
 igual a lo que da SQL. Debe terminar en **«Resultado: TODO OK»**. Después, abrir la app desde el hub de Qlik.
 
@@ -118,13 +138,15 @@ Uso de la app: `entregables/evaluacion_3/README.md` §5. Detalle de la construcc
 # Una vez: el SDK de Google en el entorno de Python
 .\.venv\Scripts\python.exe -m pip install -r entregables\evaluacion_3\agente\requirements.txt
 
-# Cada vez: la clave, solo en esta ventana de PowerShell, y el chat
+# Cada vez: la clave en PowerShell (o guardada en entregables\evaluacion_3\.env) y el chat web o bot de Telegram
 $env:GEMINI_API_KEY = "<tu clave de Google AI Studio>"
 .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\chat_web.py
+# Alternativa en Telegram (requiere TELEGRAM_BOT_TOKEN en .env o en PowerShell):
+# .\.venv\Scripts\python.exe entregables\evaluacion_3\agente\chat_telegram.py
 ```
 
 - **La clave** se crea gratis en <https://aistudio.google.com/apikey>, sin activar la facturación, así que no se cobra
-  nada. Va **solo** en la variable de entorno de la ventana: no se guarda en ningún archivo ni se sube a Git.
+  nada. Puedes definirla en la variable de entorno de la ventana o en `entregables/evaluacion_3/.env` (archivo no versionado).
 - El chat se abre solo en <http://127.0.0.1:8765/>. La ventana de PowerShell debe quedar abierta mientras se usa; `Ctrl+C`
   lo cierra.
 - Para probar, usar los tres botones de la bienvenida o las preguntas sugeridas del panel izquierdo. Debajo de cada respuesta,
@@ -161,7 +183,7 @@ Detalle, seguridad y pruebas: `entregables/evaluacion_3/agente/README_AGENTE.md`
 | `connection refused` o «No se pudo conectar a la base» | Docker Desktop está cerrado o PostgreSQL detenido: abrir Docker y `docker compose up -d` |
 | `preparar_bi.py` falla porque no existen tablas o esquemas de la E2 | La primera carga de la E2 (paso 2) aún no termina: esperar a que los DAGs queden en verde y repetir |
 | `password authentication failed for user "bi_lector"` en Qlik | Volver a copiar la contraseña del `.env` de la E3. Si se cambió, ejecutar de nuevo `preparar_bi.py` |
-| `construir_app_qlik.py` no encuentra la app | La app debe llamarse exactamente `Farmacias Chile DAR` y Qlik Sense Desktop debe estar abierto. Si tu carpeta Documentos está en OneDrive, Qlik guarda las apps en `...\OneDrive\Documentos\Qlik\Sense\Apps`: pasa esa ruta con `--app "<ruta>\Farmacias Chile DAR.qvf"` |
+| `construir_app_qlik.py` no encuentra la app | La app debe llamarse exactamente `Farmacias Chile DAR` y Qlik Sense Desktop debe estar abierto. Si tu carpeta Documentos está en OneDrive (`OneDrive\Documents` o `OneDrive\Documentos`), verifica la ruta real con `[Environment]::GetFolderPath('MyDocuments')` y pásala con `--app "<ruta>\Farmacias Chile DAR.qvf"` o edita `APP_POR_DEFECTO` en la línea 39 de `entregables/evaluacion_3/scripts/construir_app_qlik.py` (ver §4.2) |
 | Qlik pide iniciar sesión otra vez | Pasaron 30 días: iniciar sesión con la cuenta de Qlik |
 | El chat dice «Falta la variable de entorno GEMINI_API_KEY» | Definirla en la **misma** ventana de PowerShell donde se ejecuta el chat |
 | «El puerto 8765 está ocupado» | Otro chat ya está abierto; o usar `--puerto 8766` |
