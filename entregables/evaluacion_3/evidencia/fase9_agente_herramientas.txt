@@ -1,0 +1,51 @@
+Pruebas del agente conversacional — 2026-12-06 12:47 — base 127.0.0.1:5433/farmacias (bi_lector)
+
+=== Parte A: herramientas sin el modelo ===
+
+A1. Conexión y permisos
+  [OK]    usuario de la conexión: bi_lector
+  [OK]    sesión en modo de solo lectura (default_transaction_read_only)
+  [OK]    bi_lector NO puede crear una tabla temporal (ReadOnlySqlTransaction)
+  [OK]    bi_lector NO puede leer una tabla de la E2 (mart) (InsufficientPrivilege)
+
+A2. consultar_kpi y evolucion_kpi contra bi.v_kpi_valor (último corte 2026-12-06)
+  [OK]    sin parámetros: los 5 KPI del último corte
+  [OK]    valor, numerador y denominador idénticos a la vista en los 5 KPI
+  [OK]    corte explícito en formato DD-MM-AAAA y código «ind1»: IND01 del 2026-12-05 = 73.04
+  [OK]    evolucion_kpi IND02 trae los 6 cortes
+
+A3. cobertura_regiones cuadra con IND01, IND03 e IND04
+  [OK]    16 regiones (llegaron 16)
+  [OK]    suma de comunas = denominador de IND01 (345)
+  [OK]    suma de comunas con establecimiento = numerador de IND01 (227)
+  [OK]    el % mínimo regional = valor de IND03 (20.00, Aysén)
+  [OK]    suma de comunas con oferta sin turno = denominador − numerador de IND04 (38)
+
+A4. comunas cuadra con los KPI y con cobertura_regiones
+  [OK]    comunas sin oferta = 118 (IND01)
+  [OK]    devuelve como máximo 60 filas e informa el total
+  [OK]    comunas con oferta sin turno = 38 (IND04)
+  [OK]    RM (escrita «Región Metropolitana»): 21 comunas con oferta sin turno
+  [OK]    búsqueda de comuna sin tildes ni mayúsculas («CONCEPCION» → Concepción)
+
+A5. ficha_kpi, listar_cortes y estado_carga
+  [OK]    las 5 fichas traen fórmula y SQL de verificación
+  [OK]    listar_cortes trae los 6 cortes
+  [OK]    estado_carga: último corte con KPI 2026-12-06 y últimas ejecuciones del ETL
+
+A6. Validación de parámetros (vuelven como error al modelo, sin consultar)
+  [OK]    rechaza código de KPI inexistente: Error de parámetros: Código de KPI desconocido: 'IND9'. Valores válidos: IND01, IND02, IND
+  [OK]    rechaza corte inexistente: Error de parámetros: No hay datos para el corte 2020-01-01. Cortes disponibles: 2026-11-01
+  [OK]    rechaza fecha imposible: Error de parámetros: Fecha de corte inválida: '31-02-2026'.
+  [OK]    rechaza región inexistente: Error de parámetros: Región desconocida: 'Mendoza'. Valores válidos: Arica y Parinacota, T
+  [OK]    rechaza condición fuera de la lista: Error de parámetros: condicion inválida: 'todas_las_tablas'. Valores válidos: todas, sin_o
+  [OK]    rechaza parámetro no declarado: Error de parámetros: Parámetros no reconocidos: limite. Parámetros válidos: comuna, condic
+  [OK]    rechaza herramienta inexistente (no hay SQL libre): Error de parámetros: Herramienta desconocida: 'ejecutar_sql'.
+
+A7. Inyección SQL y fuga de credenciales
+  [OK]    el texto con comillas se trata como un nombre de comuna (no existe) y las vistas siguen intactas
+  [OK]    ninguna salida de las 7 herramientas ni su SQL contiene la contraseña de bi_lector
+  [OK]    7 herramientas, todas con additionalProperties: false
+
+Resultado: 31 controles OK, 0 fallas (1 s).
+TODO OK

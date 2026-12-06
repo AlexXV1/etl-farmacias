@@ -8,6 +8,9 @@ Evaluación 2 de INF-522, Ingeniería Civil Informática, Universidad Católica 
 **Pregunta de gestión:** ¿cómo se distribuyen entre las 345 comunas de Chile los establecimientos farmacéuticos
 registrados en Farmanet, qué comunas no tienen ninguno registrado y cuántas tienen una farmacia de turno publicada cada día?
 
+> **Evaluación 3 (BI en Qlik Sense y chat web con el agente):** está en `entregables/evaluacion_3/`. Para reproducirla en
+> otro computador, seguir **[`README_EVALUACION_3.md`](README_EVALUACION_3.md)**, después de instalar esta parte.
+
 ## Contenido
 
 - [Fuentes de datos](#fuentes-de-datos)

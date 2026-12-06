@@ -1,0 +1,34 @@
+Ciclo del agente con google-genai y respuestas HTTP simuladas (sin red ni clave real)
+
+OK    respuesta final: 'IND01 vale 65,80 % en el corte 2026-12-06 (bi.v_kpi_valor).' 
+OK    1 herramienta, 2 llamadas a la API
+OK    se declaran las 7 herramientas con su esquema JSON (las 2 sin parámetros, sin esquema)
+OK    sin additionalProperties en los esquemas enviados
+OK    envía las instrucciones de sistema
+OK    envía el máximo de tokens de salida
+OK    la ejecución automática de funciones queda solo en el cliente
+OK    historial del paso 2: ['user', 'model', 'user']
+OK    devuelve la firma de razonamiento intacta
+OK    functionResponse con el resultado real de la base (IND01 = 65.80, corte 2026-12-06)
+OK    bloque «Origen» con el SQL realmente ejecutado y las llamadas
+── Origen (lo escribe el programa, no el modelo) ──────────────────────────────
+  [1] consultar_kpi(codigo="IND01") → bi.v_kpi_valor, bi.v_corte
+      SQL (1 fila): SELECT k.codigo, k.kpi_nombre, c.fecha::text AS corte, c.etiqueta_corte, k.valor, k.unidad,
+        k.numerador, k.denominador, k.meta_texto AS meta, k.estado_meta, k.brecha_pp, k.valor_anterior,
+        k.variacion_pp, to_char(to_date(k.fecha_id_anterior::text, 'YYYYMMDD'), 'YYYY-MM-DD') AS
+        corte_anterior, k.region_minima FROM bi.v_kpi_valor k JOIN bi.v_corte c USING (fecha_id) WHERE
+        k.fecha_id = coalesce(NULL::int, (SELECT max(fecha_id) FROM bi.v_kpi_valor)) AND ('IND01'::text IS
+        NULL OR k.codigo = 'IND01'::text) ORDER BY k.codigo
+  Modelo gemini-3.5-flash-lite · 2 llamadas a la API · tokens: 2.000 de entrada, 80 de salida, 50 de razonamiento · 0,1 s · capa gratuita de Gemini
+OK    el seguimiento envía la conversación previa (5 contenidos)
+OK    parámetro inválido devuelto al modelo como error: Error de parámetros: Región desconocida: 'Perú'. Valores vál…
+OK    MALFORMED_FUNCTION_CALL se reintenta sin ensuciar el historial
+OK    límite por minuto: esperó 18.0 s y respondió
+OK    cuota diaria agotada: «Se agotó la cuota DIARIA gratuita de gemini-3.5-flash-l…» e historial deshecho
+OK    clave inválida: La clave GEMINI_API_KEY no es válida. Revísala o crea otra en Google AI Studio.
+OK    modelo inexistente: El modelo «gemini-3.5-flash-lite» no está disponible para esta clave. Revisa los disponibles con --listar-modelos y elige uno con --modelo.
+OK    rechazo del modelo: El modelo declinó responder (motivo: SAFETY).
+OK    la clave no viaja en el cuerpo de las peticiones (va en la cabecera)
+
+Resultado: 20 de 20 controles OK
+TODO OK

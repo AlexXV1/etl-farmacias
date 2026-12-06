@@ -1,0 +1,53 @@
+# Construcción completa de la app Qlik (Fase 3, tras el rediseño visual) — 2026-12-05 19:51
+# .venv/Scripts/python.exe entregables/evaluacion_3/scripts/construir_app_qlik.py
+App abierta: C:\Users\Alex\Documents\Qlik\Sense\Apps\Farmacias Chile DAR.qvf
+
+[1] Script de carga y recarga
+  [OK] recarga desde PostgreSQL (conexión farmacias_bi) — log: C:\Users\Alex\Documents\Qlik\Sense\Log\Script\Farmacias Chile DAR.20261205T195121.722-0300.403B4BB42F041364C247.log
+  [OK] sin claves sintéticas
+  [OK] sin referencias circulares (tablas sueltas)
+  [OK] Corte: filas en Qlik = filas en PostgreSQL — Qlik=5, SQL=5
+  [OK] KPI_Valor: filas en Qlik = filas en PostgreSQL — Qlik=25, SQL=25
+  [OK] KPI_Ficha: filas en Qlik = filas en PostgreSQL — Qlik=5, SQL=5
+  [OK] Ficha_Detalle: filas en Qlik = filas en PostgreSQL — Qlik=80, SQL=80
+  [OK] Territorio: filas en Qlik = filas en PostgreSQL — Qlik=346, SQL=346
+  [OK] Comuna_Corte: filas en Qlik = filas en PostgreSQL — Qlik=1725, SQL=1725
+  [OK] Region_Corte: filas en Qlik = filas en PostgreSQL — Qlik=80, SQL=80
+  [OK] Establecimiento_Corte: filas en Qlik = filas en PostgreSQL — Qlik=9039, SQL=9039
+  [OK] Enlace: filas en Qlik = filas en PostgreSQL — Qlik=1725, SQL=1725
+  [OK] Ejecucion_ETL: filas en Qlik = filas en PostgreSQL — Qlik=49, SQL=49
+  [OK] Actualizacion: filas en Qlik = filas en PostgreSQL — Qlik=1, SQL=1
+  [OK] no hay tablas inesperadas en el modelo
+  (app guardada tras la etapa «carga»)
+
+[2] Medidas maestras
+  [OK] medida maestra «Comunas» — valor sin filtros = 1725
+  [OK] medida maestra «Comunas con establecimientos» — valor sin filtros = 1190
+  [OK] medida maestra «Cobertura comunal (%)» — valor sin filtros = 0,68985507246377
+  [OK] medida maestra «Comunas con oferta sin turno vigente» — valor sin filtros = 387
+  [OK] medida maestra «Cobertura de turnos (%)» — valor sin filtros = 0,67478991596639
+  [OK] medida maestra «Establecimientos» — valor sin filtros = 9039
+  [OK] medida maestra «Turnos vigentes» — valor sin filtros = 897
+  (app guardada tras la etapa «maestros»)
+
+[3] Hojas Dashboard, Analysis, Reporting y Fichas
+  hoja «Dashboard · ¿Cómo está la oferta farmacéutica en el último corte?»: 14 objetos
+  hoja «Analysis · ¿Dónde están las brechas y se repiten entre cortes?»: 14 objetos
+  hoja «Reporting · Registros que respaldan los indicadores»: 14 objetos
+  hoja «Fichas de KPI · Definición de cada indicador»: 10 objetos
+  [OK] los 52 objetos calculan sin error en el motor
+  [OK] tarjeta IND01 = SQL (valor, formato y color) — Qlik='73,04 %', límite de color=2 (rojo); SQL=73,04 % cumple=0
+  [OK] tarjeta IND02 = SQL (valor, formato y color) — Qlik='68,67 %', límite de color=2 (rojo); SQL=68,67 % cumple=0
+  [OK] tarjeta IND03 = SQL (valor, formato y color) — Qlik='20,00 %', límite de color=2 (rojo); SQL=20,00 % cumple=0
+  [OK] tarjeta IND04 = SQL (valor, formato y color) — Qlik='79,37 %', límite de color=2 (rojo); SQL=79,37 % cumple=0
+  [OK] tarjeta IND05 = SQL (valor, formato y color) — Qlik='100,00 %', límite de color=-1 (verde); SQL=100,00 % cumple=1
+  [OK] encabezado de «e3-hoja-dashboard» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 17:39 h  ·  recarga de Qlik 05-12-2026 19:51  ·  5 cortes '
+  [OK] encabezado de «e3-hoja-analysis» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 17:39 h  ·  recarga de Qlik 05-12-2026 19:51  ·  5 cortes '
+  [OK] encabezado de «e3-hoja-reporting» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 17:39 h  ·  recarga de Qlik 05-12-2026 19:51  ·  5 cortes '
+  [OK] encabezado de «e3-hoja-fichas» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 17:39 h  ·  recarga de Qlik 05-12-2026 19:51  ·  5 cortes '
+  [OK] ninguna región sin valor en el gráfico de cobertura
+  [OK] cobertura por región (16 barras) = mart.establecimientos_region — 16 regiones iguales
+  [OK] curva de concentración: % acumulado en la comuna 35 = IND02 — Qlik=68.67, IND02=68.67
+  (app guardada tras la etapa «hojas»)
+
+Resultado: TODO OK

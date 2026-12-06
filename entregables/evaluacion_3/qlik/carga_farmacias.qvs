@@ -1,0 +1,303 @@
+///$tab Configuración
+// =====================================================================================================
+// Farmacias Chile DAR — script de carga de Qlik Sense (Evaluación 3, INF-522)
+// Archivo versionado: entregables/evaluacion_3/qlik/carga_farmacias.qvs
+// scripts/construir_app_qlik.py lo copia tal cual en la app (Editor de carga de datos).
+//
+// Fuente: PostgreSQL, base 'farmacias', esquema bi (vistas de solo lectura de la E3).
+// Conexión: 'farmacias_bi' (usuario bi_lector, ver README_CONEXION_BI.md). Este script NO contiene credenciales.
+// Regla: los KPI NO se recalculan aquí. Se leen de bi.v_kpi_valor, que copia mart.indicador_valor
+//        (calculado por mart.calcular_indicadores en la E2).
+// Convención: los campos que empiezan con % son claves técnicas y se ocultan en la interfaz (HidePrefix).
+// =====================================================================================================
+SET ThousandSep='.';
+SET DecimalSep=',';
+SET MoneyThousandSep='.';
+SET MoneyDecimalSep=',';
+SET MoneyFormat='$ #.##0;-$ #.##0';
+SET TimeFormat='hh:mm:ss';
+SET DateFormat='DD-MM-YYYY';
+SET TimestampFormat='DD-MM-YYYY hh:mm';
+SET FirstWeekDay=0;
+SET BrokenWeeks=0;
+SET ReferenceDay=4;
+SET FirstMonthOfYear=1;
+SET CollationLocale='es-CL';
+SET MonthNames='ene;feb;mar;abr;may;jun;jul;ago;sep;oct;nov;dic';
+SET LongMonthNames='enero;febrero;marzo;abril;mayo;junio;julio;agosto;septiembre;octubre;noviembre;diciembre';
+SET DayNames='lun;mar;mié;jue;vie;sáb;dom';
+SET LongDayNames='lunes;martes;miércoles;jueves;viernes;sábado;domingo';
+SET HidePrefix='%';
+
+LIB CONNECT TO 'farmacias_bi';
+
+///$tab Cortes y KPI
+// -----------------------------------------------------------------------------------------------------
+// Corte: una fila por fecha con datos cargados (bi.v_corte). Es el calendario de la app.
+// -----------------------------------------------------------------------------------------------------
+MapCorteEtiqueta:
+MAPPING LOAD fecha_id, etiqueta_corte;
+SQL SELECT fecha_id, etiqueta_corte FROM bi.v_corte;
+
+Corte:
+LOAD
+    fecha_id                                        AS %fecha_id,
+    Dual(etiqueta_corte, fecha_id)                  AS [Corte],
+    Date(fecha)                                     AS [Fecha del corte],
+    Dual(Capitalize(nombre_dia), dia_semana_iso)    AS [Día de la semana],
+    tipo_dia                                        AS [Tipo de día],
+    Timestamp(extraido_locales_chile)               AS [Foto de locales (hora Chile)],
+    Timestamp(extraido_turnos_chile)                AS [Foto de turnos (hora Chile)],
+    run_id_extraccion_locales                       AS [Ejecución que extrajo locales],
+    run_id_extraccion_turnos                        AS [Ejecución que extrajo turnos],
+    n_establecimientos                              AS [Establecimientos en el corte],
+    If(es_ultimo_corte = 1, 'Sí', 'No')             AS [Último corte];
+SQL SELECT * FROM bi.v_corte;
+
+// -----------------------------------------------------------------------------------------------------
+// KPI_Valor: valores OFICIALES por corte y KPI (bi.v_kpi_valor = mart.indicador_valor + meta y brecha).
+// -----------------------------------------------------------------------------------------------------
+KPI_Valor:
+LOAD
+    fecha_id                                        AS %fecha_id,
+    codigo                                          AS %codigo,
+    numerador                                       AS [KPI numerador],
+    denominador                                     AS [KPI denominador],
+    Num(valor, '#.##0,00')                          AS [KPI valor],
+    Num(meta_valor, '#.##0,00')                     AS [KPI meta valor],
+    sentido_meta                                    AS [KPI sentido de la meta],
+    meta_texto                                      AS [KPI meta],
+    cumple_meta                                     AS [KPI cumple],
+    estado_meta                                     AS [KPI estado],
+    Num(brecha_pp, '+#.##0,00;-#.##0,00')           AS [KPI brecha pp],
+    Num(valor_anterior, '#.##0,00')                 AS [KPI valor corte anterior],
+    Num(variacion_pp, '+#.##0,00;-#.##0,00')        AS [KPI variación pp],
+    ApplyMap('MapCorteEtiqueta', fecha_id_anterior, '—') AS [KPI corte anterior],
+    region_minima                                   AS [KPI región mínima],
+    Timestamp(calculado_en_chile)                   AS [KPI calculado en (hora Chile)];
+SQL SELECT * FROM bi.v_kpi_valor;
+
+// -----------------------------------------------------------------------------------------------------
+// KPI_Ficha: ficha de 15 campos de cada KPI (bi.v_kpi_ficha). Siempre tiene 5 filas, aun con la base vacía.
+// -----------------------------------------------------------------------------------------------------
+KPI_Ficha:
+LOAD
+    codigo                                          AS %codigo,
+    codigo                                          AS [Código KPI],
+    nombre                                          AS [KPI],
+    codigo & ' · ' & nombre                         AS [Indicador],
+    objetivo                                        AS [Ficha: objetivo],
+    descripcion                                     AS [Ficha: descripción],
+    formula                                         AS [Ficha: fórmula],
+    procedimiento_oficial                           AS [Ficha: cálculo oficial],
+    sql_verificacion                                AS [Ficha: SQL de verificación],
+    tablas_origen                                   AS [Ficha: tablas y columnas],
+    fuentes                                         AS [Ficha: fuente],
+    periodicidad                                    AS [Ficha: periodicidad],
+    meta                                            AS [Ficha: meta],
+    justificacion_meta                              AS [Ficha: justificación de la meta],
+    usuario_responsable                             AS [Ficha: usuario responsable],
+    decision                                        AS [Ficha: decisión que apoya],
+    limitaciones                                    AS [Ficha: limitaciones],
+    unidad                                          AS [Ficha: unidad],
+    visualizacion                                   AS [Ficha: visualización];
+SQL SELECT * FROM bi.v_kpi_ficha;
+
+// Ficha_Detalle: la misma ficha en formato vertical (una fila por campo) para leerla en la hoja Fichas.
+// CROSSTABLE convierte las columnas 1..16 en filas; el número fija el orden de los campos.
+MapCampoFicha:
+MAPPING LOAD * INLINE [
+n, campo
+1, Nombre
+2, Objetivo
+3, Descripción
+4, Fórmula
+5, Consulta SQL de verificación
+6, Cálculo oficial
+7, Tablas y columnas
+8, Fuente de datos
+9, Periodicidad
+10, Meta (umbral)
+11, Justificación de la meta
+12, Usuario responsable
+13, Decisión que apoya
+14, Limitaciones
+15, Unidad de medida
+16, Visualización recomendada
+];
+
+Ficha_tmp:
+CROSSTABLE(n_campo, Contenido, 1)
+LOAD
+    %codigo,
+    [KPI]                                           AS [1],
+    [Ficha: objetivo]                               AS [2],
+    [Ficha: descripción]                            AS [3],
+    [Ficha: fórmula]                                AS [4],
+    [Ficha: SQL de verificación]                    AS [5],
+    [Ficha: cálculo oficial]                        AS [6],
+    [Ficha: tablas y columnas]                      AS [7],
+    [Ficha: fuente]                                 AS [8],
+    [Ficha: periodicidad]                           AS [9],
+    [Ficha: meta]                                   AS [10],
+    [Ficha: justificación de la meta]               AS [11],
+    [Ficha: usuario responsable]                    AS [12],
+    [Ficha: decisión que apoya]                     AS [13],
+    [Ficha: limitaciones]                           AS [14],
+    [Ficha: unidad]                                 AS [15],
+    [Ficha: visualización]                          AS [16]
+RESIDENT KPI_Ficha;
+
+Ficha_Detalle:
+NOCONCATENATE
+LOAD
+    %codigo,
+    Dual(ApplyMap('MapCampoFicha', Num#(n_campo), n_campo), Num#(n_campo)) AS [Campo de la ficha],
+    Contenido                                       AS [Contenido de la ficha]
+RESIDENT Ficha_tmp;
+DROP TABLE Ficha_tmp;
+
+///$tab Territorio
+// -----------------------------------------------------------------------------------------------------
+// Territorio: única dimensión geográfica de la app (bi.v_territorio). Región ordenada de norte a sur.
+// Los códigos CUT se tratan como texto (tienen ceros a la izquierda).
+// -----------------------------------------------------------------------------------------------------
+MapComunaRegion:
+MAPPING LOAD Text(cut_com), Text(cut_reg);
+SQL SELECT cut_com, cut_reg FROM bi.v_territorio;
+
+Territorio:
+LOAD
+    Text(cut_com)                                   AS %cut_com,
+    Text(cut_com)                                   AS [Código comuna (CUT)],
+    comuna                                          AS [Comuna],
+    provincia                                       AS [Provincia],
+    Dual(region_corta, orden_norte_sur)             AS [Región],
+    region                                          AS [Región (nombre oficial)],
+    Text(cut_reg)                                   AS [Código región],
+    comuna_vigente                                  AS [Comuna vigente];
+SQL SELECT * FROM bi.v_territorio;
+
+///$tab Hechos
+// -----------------------------------------------------------------------------------------------------
+// Comuna_Corte: una fila por comuna vigente y corte (bi.v_comuna_corte = mart.establecimientos_comuna).
+// -----------------------------------------------------------------------------------------------------
+Comuna_Corte:
+LOAD
+    fecha_id & '|' & Text(cut_com)                  AS %fecha_comuna,
+    fecha_id                                        AS _fid,
+    Text(cut_com)                                   AS _cut,
+    n_establecimientos                              AS [Establecimientos (comuna)],
+    n_listado_general                               AS [En listado general (comuna)],
+    n_turno_publicado                               AS [Turnos publicados (comuna)],
+    n_turno_vigente                                 AS [Turnos vigentes (comuna)],
+    n_turno_fecha_antigua                           AS [Turnos con fecha antigua (comuna)],
+    ranking_nacional                                AS [Ranking nacional],
+    Dual(tramo_establecimientos, tramo_orden)       AS [Tramo de establecimientos],
+    es_comuna                                       AS [Comuna (conteo)],
+    con_oferta                                      AS [Comuna con oferta],
+    con_turno_vigente                               AS [Comuna con turno vigente],
+    con_oferta_sin_turno                            AS [Comuna con oferta sin turno],
+    Dual(If(con_oferta = 0, 'Sin establecimientos publicados',
+            If(con_turno_vigente = 1, 'Con oferta y turno vigente', 'Con oferta sin turno vigente')),
+         If(con_oferta = 0, 3, If(con_turno_vigente = 1, 1, 2)))
+                                                    AS [Situación de la comuna];
+SQL SELECT * FROM bi.v_comuna_corte;
+
+// -----------------------------------------------------------------------------------------------------
+// Region_Corte: una fila por región y corte (bi.v_region_corte = mart.establecimientos_region).
+// -----------------------------------------------------------------------------------------------------
+Region_Corte:
+LOAD
+    fecha_id & '|' & Text(cut_reg)                  AS %fecha_region,
+    n_establecimientos                              AS [Región: establecimientos],
+    Num(pct_del_total_nacional, '#.##0,00')         AS [Región: % del total nacional],
+    comunas_total                                   AS [Región: comunas],
+    comunas_con_establecimiento                     AS [Región: comunas con establecimientos],
+    comunas_sin_establecimiento                     AS [Región: comunas sin establecimientos],
+    Num(pct_cobertura_comunal, '#.##0,00')          AS [Región: cobertura comunal (%)],
+    comunas_con_turno_vigente                       AS [Región: comunas con turno vigente],
+    comunas_con_oferta_sin_turno                    AS [Región: comunas con oferta sin turno],
+    umbral_ind03                                    AS [Umbral IND03 (%)],
+    If(cumple_umbral_ind03 = 1, 'Sí', 'No')         AS [Región: cumple umbral IND03];
+SQL SELECT * FROM bi.v_region_corte;
+
+// -----------------------------------------------------------------------------------------------------
+// Establecimiento_Corte: un establecimiento por corte (bi.v_establecimiento_corte = hechos del DW).
+// -----------------------------------------------------------------------------------------------------
+Establecimiento_Corte:
+LOAD
+    fecha_id & '|' & Text(cut_com)                  AS %fecha_comuna,
+    fecha_id                                        AS _fid,
+    Text(cut_com)                                   AS _cut,
+    local_id                                        AS [ID local (MINSAL)],
+    nombre                                          AS [Establecimiento],
+    tipo_establecimiento                            AS [Tipo de establecimiento],
+    direccion                                       AS [Dirección],
+    telefono                                        AS [Teléfono],
+    localidad                                       AS [Localidad],
+    comuna_segun_minsal                             AS [Comuna según MINSAL],
+    en_listado_general                              AS [En listado general],
+    en_turnos                                       AS [En listado de turnos],
+    estado_turno                                    AS [Estado del turno],
+    turno_vigente                                   AS [Turno vigente (0/1)],
+    Date(fecha_fuente)                              AS [Fecha del turno en la fuente],
+    correspondencia_territorial                     AS [Correspondencia territorial],
+    estado_coordenada                               AS [Estado de la coordenada],
+    coordenada_valida                               AS [Coordenada válida (0/1)],
+    latitud                                         AS [Latitud],
+    longitud                                        AS [Longitud],
+    Timestamp(cargado_en_dw_chile)                  AS [Cargado en el DW (hora Chile)],
+    1                                               AS [Establecimiento (conteo)];
+SQL SELECT * FROM bi.v_establecimiento_corte;
+
+///$tab Enlace
+// -----------------------------------------------------------------------------------------------------
+// Enlace (link table): une cada par corte-comuna con el corte, la comuna y la fila regional del mismo corte.
+// Así los filtros de corte y territorio aplican a las tres tablas de hechos sin claves sintéticas ni bucles.
+// Incluye los pares de establecimientos sin comuna (CUT 00000), que no están en Comuna_Corte.
+// -----------------------------------------------------------------------------------------------------
+Enlace_tmp:
+LOAD DISTINCT %fecha_comuna, _fid, _cut RESIDENT Comuna_Corte;
+CONCATENATE (Enlace_tmp)
+LOAD DISTINCT %fecha_comuna, _fid, _cut RESIDENT Establecimiento_Corte;
+
+Enlace:
+NOCONCATENATE
+LOAD DISTINCT
+    %fecha_comuna,
+    _fid                                            AS %fecha_id,
+    _cut                                            AS %cut_com,
+    _fid & '|' & ApplyMap('MapComunaRegion', _cut, '00') AS %fecha_region
+RESIDENT Enlace_tmp;
+
+DROP TABLE Enlace_tmp;
+DROP FIELDS _fid, _cut;
+
+///$tab Trazabilidad
+// -----------------------------------------------------------------------------------------------------
+// Tablas independientes (sin claves): no responden a los filtros; describen la carga de los datos.
+// -----------------------------------------------------------------------------------------------------
+Ejecucion_ETL:
+LOAD
+    dag_id                                          AS [ETL: DAG],
+    run_id                                          AS [ETL: ejecución (run_id)],
+    Date(fecha_observacion)                         AS [ETL: fecha observada],
+    Timestamp(inicio_chile)                         AS [ETL: inicio (hora Chile)],
+    Timestamp(fin_chile)                            AS [ETL: fin (hora Chile)],
+    duracion_s                                      AS [ETL: duración (s)],
+    tareas                                          AS [ETL: tareas],
+    estado_final                                    AS [ETL: estado],
+    intentos_fallidos                               AS [ETL: intentos fallidos];
+SQL SELECT * FROM bi.v_ejecucion_etl;
+
+Actualizacion:
+LOAD
+    Date(ultimo_corte)                              AS [Último corte cargado],
+    Date(ultimo_corte_con_kpi)                      AS [Último corte con KPI],
+    cortes_disponibles                              AS [Cortes disponibles],
+    Date(ultimo_catalogo_dpa)                       AS [Último catálogo DPA],
+    Timestamp(ultima_carga_minsal_chile)            AS [Última carga MINSAL (hora Chile)],
+    Timestamp(ultimo_calculo_kpi_chile)             AS [Último cálculo de KPI (hora Chile)],
+    Timestamp(consultado_en_chile)                  AS [Datos recargados en Qlik (hora Chile)];
+SQL SELECT * FROM bi.v_actualizacion;

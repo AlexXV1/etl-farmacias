@@ -1,0 +1,26 @@
+# Prueba de interacción en el navegador (Fase 3, rediseño visual) — 2026-12-05 19:52
+# python entregables/evaluacion_3/scripts/probar_interaccion_qlik.py --salida entregables/evaluacion_3/evidencia/interaccion
+1. Navegación con los botones del encabezado
+  OK    hoja inicial: Dashboard · ¿Cómo está la oferta farmacéutica en el último corte?
+  OK    botón «Analysis» → Analysis · ¿Dónde están las brechas y se repiten entre cortes?
+  OK    botón «Reporting» → Reporting · Registros que respaldan los indicadores
+  OK    botón «Fichas de KPI» → Fichas de KPI · Definición de cada indicador
+  OK    botón «Dashboard» → Dashboard · ¿Cómo está la oferta farmacéutica en el último corte?
+2. Filtro territorial: Región = Maule (hoja Analysis)
+  OK    sin filtro, la tabla de cobertura por corte muestra 16 regiones
+  OK    la barra de selecciones muestra un filtro activo
+  OK    con el filtro, la tabla muestra: Maule
+  captura: entregables\evaluacion_3\evidencia\interaccion\filtro_region_maule.png
+3. Botón «Limpiar filtros»
+  OK    sin selecciones tras limpiar
+  OK    vuelven las 16 regiones
+4. Descarga de una tabla de Reporting a Excel
+  diálogo: Exportación completa Sus datos exportados están listos para descargarse. Haga clic aquí para descargar su archivo de datos. Cerrar
+  archivo: entregables\evaluacion_3\evidencia\interaccion\calculo_kpi_descargado.xlsx (7417 bytes)
+  OK    el Excel trae 25 filas de datos y 12 columnas
+  encabezado: Corte | Indicador | Numerador | Denominador | Valor (%) | Meta | Estado | Brecha (pp) | Variación vs corte anterior (pp) | Corte anterior | Región mínima (IND03) | Calculado en (hora Chile)
+  fila: 05-12-2026 (sáb) | IND01 · Cobertura comunal de establecimientos registrados | 252 | 345 | 73.04000000000001 | ≥ 90 % | No cumple | -16.96 | 3.76 | 11-11-2026 (mié) | - | 46361.73566165509
+  fila: 05-12-2026 (sáb) | IND02 · Concentración en el 10 % de comunas con más establecimientos | 1243 | 1810 | 68.67 | ≤ 50 % | No cumple | -18.67 | -1.26 | 11-11-2026 (mié) | - | 46361.73566165509
+  fila: 05-12-2026 (sáb) | IND03 · Cobertura comunal mínima entre regiones | 2 | 10 | 20 | ≥ 50 % | No cumple | -30 | 10.48 | 11-11-2026 (mié) | Magallanes | 46361.73566165509
+
+Resultado: TODO OK

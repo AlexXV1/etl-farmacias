@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="token" content="__TOKEN__">
+  <title>Asistente de consulta — Farmacias Chile DAR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231F3A5F'/%3E%3Cpath d='M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/estatico/chat.css">
+  <script src="/estatico/chat.js" defer></script>
+</head>
+<body>
+  <header class="cabecera">
+    <div class="marca">
+      <svg class="marca-icono" viewBox="0 0 32 32" aria-hidden="true">
+        <rect width="32" height="32" rx="7"></rect>
+        <path d="M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6z"></path>
+      </svg>
+      <div>
+        <h1>Farmacias Chile DAR</h1>
+        <p>Asistente de consulta sobre los indicadores</p>
+      </div>
+    </div>
+    <dl class="contexto" id="contexto" aria-label="Conexión"></dl>
+    <button type="button" id="nueva" class="boton-secundario">Nueva conversación</button>
+  </header>
+
+  <div class="cuerpo">
+    <aside class="panel" aria-label="Indicadores y preguntas sugeridas">
+      <section class="panel-seccion">
+        <h2 id="titulo-kpi">Indicadores del último corte</h2>
+        <p class="nota" id="nota-kpi">Cargando desde la base…</p>
+        <ul class="lista-kpi" id="lista-kpi"></ul>
+      </section>
+      <section class="panel-seccion">
+        <h2>Preguntas sugeridas</h2>
+        <ul class="sugeridas" id="sugeridas"></ul>
+      </section>
+    </aside>
+
+    <main class="chat">
+      <div class="desplazable" id="desplazable">
+        <div class="conversacion" id="conversacion">
+          <section class="bienvenida" id="bienvenida">
+            <h2>Pregunta por la cobertura de farmacias en Chile</h2>
+            <p>Responde con los datos del MINSAL que carga el ETL, leídos de las vistas <code>bi</code>: las mismas que usa la
+              app de Qlik. Puedes preguntar por los cinco indicadores, por una región o por una comuna.</p>
+            <ul class="como-funciona">
+              <li><strong>Cifras verificables.</strong> Bajo cada respuesta, el programa dibuja los datos tal como salieron
+                de la base y muestra el SQL que ejecutó.</li>
+              <li><strong>Sin inventar.</strong> Si la pregunta no se puede responder con estos datos, lo dice.</li>
+              <li><strong>Solo lectura.</strong> Usa el usuario <code>bi_lector</code>, que no puede modificar la base.</li>
+            </ul>
+            <div class="inicio-rapido" id="inicio-rapido" aria-label="Preguntas para la demostración"></div>
+          </section>
+        </div>
+      </div>
+
+      <form class="compositor" id="formulario" autocomplete="off">
+        <label for="pregunta" class="oculto">Tu pregunta</label>
+        <textarea id="pregunta" rows="1" maxlength="600"
+          placeholder="Pregunta por un indicador, una región o una comuna"></textarea>
+        <button type="submit" id="enviar" class="boton-primario">Preguntar</button>
+      </form>
+      <p class="pie" id="pie">Enter envía la pregunta; Mayús + Enter agrega una línea.</p>
+    </main>
+  </div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+</body>
+</html>
