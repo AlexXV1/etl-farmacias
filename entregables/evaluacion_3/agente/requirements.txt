@@ -1,0 +1,5 @@
+# Dependencias del agente conversacional (E3, desafío opcional), además de las de la E2 (requirements.txt de la raíz,
+# que ya trae psycopg). Se instalan en el mismo .venv del proyecto:
+#   .\.venv\Scripts\python.exe -m pip install -r entregables\evaluacion_3\agente\requirements.txt
+# SDK oficial de Google para la API de Gemini (capa gratuita, clave de Google AI Studio en GEMINI_API_KEY).
+google-genai==3.7.0

@@ -1,0 +1,152 @@
+# Consultas de respaldo de HALLAZGOS.md — 2026-12-05 19:57 — usuario bi_lector (solo lectura)
+# .venv/Scripts/python.exe entregables/evaluacion_3/scripts/consultar_bi.py entregables/evaluacion_3/sql/04_consultas_hallazgos.sql
+
+## H0 Cortes disponibles: tamaño del listado y hora de la foto
+  etiqueta_corte   | tipo_dia        | n_establecimientos | foto_locales     | foto_turnos     
+  -----------------+-----------------+--------------------+------------------+-----------------
+  01-11-2026 (dom) | Fin de semana   | 814                | 01-11-2026 23:32 | 01-11-2026 23:32
+  02-11-2026 (lun) | Lunes a viernes | 2217               | 02-11-2026 00:05 | 02-11-2026 12:30
+  03-11-2026 (mar) | Lunes a viernes | 2113               | 03-11-2026 21:08 | 03-11-2026 21:08
+  11-11-2026 (mié) | Lunes a viernes | 2085               | 11-11-2026 22:17 | 11-11-2026 22:37
+  05-12-2026 (sáb) | Fin de semana   | 1810               | 05-12-2026 17:39 | 05-12-2026 17:39
+  (5 filas)
+
+## H0 Los 5 KPI oficiales por corte (mart.indicador_valor)
+  etiqueta_corte   | codigo | numerador | denominador | valor  | meta_texto | estado_meta | region_minima
+  -----------------+--------+-----------+-------------+--------+------------+-------------+--------------
+  01-11-2026 (dom) | IND01  | 175       | 345         | 50.72  | ≥ 90 %     | No cumple   |              
+  02-11-2026 (lun) | IND01  | 277       | 345         | 80.29  | ≥ 90 %     | No cumple   |              
+  03-11-2026 (mar) | IND01  | 247       | 345         | 71.59  | ≥ 90 %     | No cumple   |              
+  11-11-2026 (mié) | IND01  | 239       | 345         | 69.28  | ≥ 90 %     | No cumple   |              
+  05-12-2026 (sáb) | IND01  | 252       | 345         | 73.04  | ≥ 90 %     | No cumple   |              
+  01-11-2026 (dom) | IND02  | 560       | 814         | 68.80  | ≤ 50 %     | No cumple   |              
+  02-11-2026 (lun) | IND02  | 1476      | 2217        | 66.58  | ≤ 50 %     | No cumple   |              
+  03-11-2026 (mar) | IND02  | 1463      | 2113        | 69.24  | ≤ 50 %     | No cumple   |              
+  11-11-2026 (mié) | IND02  | 1458      | 2085        | 69.93  | ≤ 50 %     | No cumple   |              
+  05-12-2026 (sáb) | IND02  | 1243      | 1810        | 68.67  | ≤ 50 %     | No cumple   |              
+  01-11-2026 (dom) | IND03  | 2         | 21          | 9.52   | ≥ 50 %     | No cumple   | Ñuble        
+  02-11-2026 (lun) | IND03  | 2         | 10          | 20.00  | ≥ 50 %     | No cumple   | Magallanes   
+  03-11-2026 (mar) | IND03  | 2         | 10          | 20.00  | ≥ 50 %     | No cumple   | Aysén        
+  11-11-2026 (mié) | IND03  | 2         | 21          | 9.52   | ≥ 50 %     | No cumple   | Ñuble        
+  05-12-2026 (sáb) | IND03  | 2         | 10          | 20.00  | ≥ 50 %     | No cumple   | Magallanes   
+  01-11-2026 (dom) | IND04  | 106       | 175         | 60.57  | ≥ 80 %     | No cumple   |              
+  02-11-2026 (lun) | IND04  | 214       | 277         | 77.26  | ≥ 80 %     | No cumple   |              
+  03-11-2026 (mar) | IND04  | 152       | 247         | 61.54  | ≥ 80 %     | No cumple   |              
+  11-11-2026 (mié) | IND04  | 131       | 239         | 54.81  | ≥ 80 %     | No cumple   |              
+  05-12-2026 (sáb) | IND04  | 200       | 252         | 79.37  | ≥ 80 %     | No cumple   |              
+  01-11-2026 (dom) | IND05  | 814       | 814         | 100.00 | ≥ 98 %     | Cumple      |              
+  02-11-2026 (lun) | IND05  | 2217      | 2217        | 100.00 | ≥ 98 %     | Cumple      |              
+  03-11-2026 (mar) | IND05  | 2113      | 2113        | 100.00 | ≥ 98 %     | Cumple      |              
+  11-11-2026 (mié) | IND05  | 2085      | 2085        | 100.00 | ≥ 98 %     | Cumple      |              
+  05-12-2026 (sáb) | IND05  | 1810      | 1810        | 100.00 | ≥ 98 %     | Cumple      |              
+  (25 filas)
+
+## H1.a Cobertura comunal por región en cada corte (* = bajo el umbral de IND03, 50 %)
+  region             | cobertura_por_corte               | cortes_bajo_umbral
+  -------------------+-----------------------------------+-------------------
+  Arica y Parinacota | 25.0*  25.0*  25.0*  25.0*  25.0* | 5                 
+  Tarapacá           | 57.1  71.4  71.4  71.4  71.4      | 0                 
+  Antofagasta        | 22.2*  66.7  55.6  55.6  66.7     | 1                 
+  Atacama            | 44.4*  100.0  88.9  88.9  77.8    | 1                 
+  Coquimbo           | 20.0*  60.0  60.0  60.0  53.3     | 1                 
+  Valparaíso         | 52.6  92.1  73.7  73.7  84.2      | 0                 
+  Metropolitana      | 75.0  96.2  94.2  92.3  96.2      | 0                 
+  O'Higgins          | 51.5  93.9  60.6  60.6  75.8      | 0                 
+  Maule              | 60.0  76.7  76.7  76.7  76.7      | 0                 
+  Ñuble              | 9.5*  42.9*  42.9*  9.5*  42.9*   | 5                 
+  Biobío             | 51.5  90.9  90.9  90.9  69.7      | 0                 
+  La Araucanía       | 59.4  81.3  81.3  81.3  75.0      | 0                 
+  Los Ríos           | 75.0  75.0  75.0  75.0  75.0      | 0                 
+  Los Lagos          | 56.7  90.0  70.0  70.0  80.0      | 0                 
+  Aysén              | 20.0*  50.0  20.0*  20.0*  40.0*  | 4                 
+  Magallanes         | 10.0*  20.0*  20.0*  20.0*  20.0* | 5                 
+  (16 filas)
+
+## H1.b Comunas sin ningún establecimiento publicado en los 5 cortes, por región
+  region             | comunas_sin_establecimientos_en_todos_los_cortes | comunas_de_la_region | comunas                                                                                                                     
+  -------------------+--------------------------------------------------+----------------------+-----------------------------------------------------------------------------------------------------------------------------
+  Arica y Parinacota | 3                                                | 4                    | Camarones, General Lagos, Putre                                                                                             
+  Tarapacá           | 2                                                | 7                    | Camiña, Colchane                                                                                                            
+  Antofagasta        | 3                                                | 9                    | María Elena, Ollagüe, Sierra Gorda                                                                                          
+  Coquimbo           | 6                                                | 15                   | Canela, La Higuera, Monte Patria, Paiguano, Punitaqui, Río Hurtado                                                          
+  Valparaíso         | 3                                                | 38                   | Calle Larga, Panquehue, Petorca                                                                                             
+  Metropolitana      | 1                                                | 52                   | San José de Maipo                                                                                                           
+  O'Higgins          | 2                                                | 33                   | La Estrella, Pumanque                                                                                                       
+  Maule              | 7                                                | 30                   | Chanco, Curepto, Empedrado, Pelarco, Pelluhue, Río Claro, Villa Alegre                                                      
+  Ñuble              | 12                                               | 21                   | Cobquecura, El Carmen, Ninhue, Ñiquén, Pemuco, Portezuelo, Quirihue, Ranquil, San Fabián, San Ignacio, San Nicolás, Treguaco
+  Biobío             | 3                                                | 33                   | Contulmo, Florida, Hualqui                                                                                                  
+  La Araucanía       | 6                                                | 32                   | Cholchol, Cunco, Curarrehue, Ercilla, Freire, Melipeuco                                                                     
+  Los Ríos           | 3                                                | 12                   | Corral, Lago Ranco, Máfil                                                                                                   
+  Los Lagos          | 3                                                | 30                   | Chaitén, Curaco de Vélez, Palena                                                                                            
+  Aysén              | 5                                                | 10                   | Cisnes, Lago Verde, O'Higgins, Río Ibáñez, Tortel                                                                           
+  Magallanes         | 8                                                | 10                   | Cabo de Hornos, Laguna Blanca, Porvenir, Primavera, Río Verde, San Gregorio, Timaukel, Torres del Paine                     
+  (15 filas)
+
+## H1.c Total nacional de comunas sin establecimiento publicado en ningún corte
+  comunas
+  -------
+  67     
+  (1 filas)
+
+## H2.a Comunas con establecimientos y sin turno vigente en el último corte, por región
+  region        | comunas_con_establecimiento | comunas_con_turno_vigente | comunas_con_oferta_sin_turno
+  --------------+-----------------------------+---------------------------+-----------------------------
+  Metropolitana | 50                          | 26                        | 24                          
+  Maule         | 23                          | 14                        | 9                           
+  Biobío        | 23                          | 17                        | 6                           
+  La Araucanía  | 24                          | 18                        | 6                           
+  Los Lagos     | 24                          | 20                        | 4                           
+  Coquimbo      | 8                           | 5                         | 3                           
+  (6 filas)
+
+## H2.b Comunas con más establecimientos que tienen oferta y ningún turno vigente en los 5 cortes
+  region        | comuna        | establecimientos_ultimo_corte | cortes_con_oferta_sin_turno | turnos_publicados_vigentes
+  --------------+---------------+-------------------------------+-----------------------------+---------------------------
+  Metropolitana | Santiago      | 195                           | 5                           | 2/0  2/0  2/0  2/0  2/0   
+  Metropolitana | Las Condes    | 97                            | 5                           | 4/0  4/0  4/0  4/0  4/0   
+  Metropolitana | Maipú         | 81                            | 5                           | 2/0  2/0  2/0  2/0  2/0   
+  Metropolitana | Ñuñoa         | 69                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | La Florida    | 68                            | 5                           | 3/0  3/0  3/0  3/0  3/0   
+  Metropolitana | Providencia   | 67                            | 5                           | 3/0  3/0  3/0  3/0  3/0   
+  Metropolitana | Puente Alto   | 34                            | 5                           | 2/0  2/0  2/0  2/0  2/0   
+  Metropolitana | Vitacura      | 33                            | 5                           | 2/0  2/0  2/0  2/0  2/0   
+  Metropolitana | San Miguel    | 29                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | Colina        | 29                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | La Cisterna   | 27                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | La Reina      | 23                            | 5                           | 2/0  2/0  2/0  2/0  2/0   
+  Metropolitana | Independencia | 23                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | Huechuraba    | 21                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  Metropolitana | Peñalolén     | 21                            | 5                           | 1/0  1/0  1/0  1/0  1/0   
+  (15 filas)
+
+## H2.c Turnos publicados con fecha distinta a la del corte: ¿son siempre los mismos establecimientos?
+  filas | establecimientos_distintos | cortes | de_la_region_metropolitana
+  ------+----------------------------+--------+---------------------------
+  345   | 69                         | 5      | 33                        
+  (1 filas)
+
+## H2.d Último corte: de las comunas con oferta y sin turno vigente, cuántas tienen al menos un turno publicado con fecha antigua
+  comunas_con_oferta_sin_turno | con_turno_publicado_con_fecha_antigua | sin_ningun_turno_publicado
+  -----------------------------+---------------------------------------+---------------------------
+  52                           | 23                                    | 29                        
+  (1 filas)
+
+## H3.a Tamaño del listado y KPI sensibles al tamaño, por corte
+  etiqueta_corte   | tipo_dia        | n_establecimientos | ind01 | ind02 | ind04 | ind05 
+  -----------------+-----------------+--------------------+-------+-------+-------+-------
+  01-11-2026 (dom) | Fin de semana   | 814                | 50.72 | 68.80 | 60.57 | 100.00
+  02-11-2026 (lun) | Lunes a viernes | 2217               | 80.29 | 66.58 | 77.26 | 100.00
+  03-11-2026 (mar) | Lunes a viernes | 2113               | 71.59 | 69.24 | 61.54 | 100.00
+  11-11-2026 (mié) | Lunes a viernes | 2085               | 69.28 | 69.93 | 54.81 | 100.00
+  05-12-2026 (sáb) | Fin de semana   | 1810               | 73.04 | 68.67 | 79.37 | 100.00
+  (5 filas)
+
+## H3.b Comunas en 0 establecimientos por corte (tramo "0" del gráfico de tramos)
+  etiqueta_corte   | comunas_en_0 | comunas_dpa
+  -----------------+--------------+------------
+  01-11-2026 (dom) | 170          | 345        
+  02-11-2026 (lun) | 68           | 345        
+  03-11-2026 (mar) | 98           | 345        
+  11-11-2026 (mié) | 106          | 345        
+  05-12-2026 (sáb) | 93           | 345        
+  (5 filas)

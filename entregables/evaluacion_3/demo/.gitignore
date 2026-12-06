@@ -1,0 +1,2 @@
+# Logs y evidencia que genera el Airflow de la demostración (entorno aislado, se borra con demo.ps1 limpiar)
+runtime/

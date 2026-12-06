@@ -26,7 +26,21 @@ Thumbs.db
 
 # Se generan al ejecutar o se entregan por separado
 evidence/
-entregables/
+entregables/*
 *.docx
 *.pptx
 *.pdf
+
+# Evaluación 3: se versiona lo necesario para reproducirla (scripts, SQL, app de Qlik, agente y evidencia).
+# El informe, la presentación y la documentación interna se entregan por separado; los .env, nunca.
+!entregables/evaluacion_3/
+entregables/evaluacion_3/informe/
+entregables/evaluacion_3/presentacion/
+entregables/evaluacion_3/demo/runtime/
+entregables/evaluacion_3/DISENO_BI.md
+entregables/evaluacion_3/FASE_0_DIAGNOSTICO.md
+entregables/evaluacion_3/HALLAZGOS.md
+entregables/evaluacion_3/MATRIZ_CUMPLIMIENTO_E3.md
+entregables/evaluacion_3/PROPUESTA_AGENTE.md
+entregables/evaluacion_3/PRUEBAS_E3.md
+entregables/evaluacion_3/REDISENO_VISUAL.md

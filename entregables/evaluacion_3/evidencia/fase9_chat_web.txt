@@ -1,0 +1,54 @@
+Chat web con modelo simulado en http://127.0.0.1:55200/ (base 127.0.0.1:5433/farmacias, bi_lector)
+
+Seguridad del servidor:
+OK    la página se sirve con su token y una política de contenido (CSP) que solo permite scripts propios
+OK    rechaza otro nombre de host (protección contra DNS rebinding)
+OK    /api/estado sin token: 403
+OK    /api/estado con token falso: 403
+OK    /api/preguntar sin token: 403
+OK    /api/preguntar con un formulario (no JSON): 415
+OK    identificador de conversación inválido: 400
+OK    pregunta de más de 600 caracteres: 400
+OK    no sirve archivos fuera de la lista de estáticos
+OK    /api/estado: 5 KPI del corte 2026-12-06 leídos con bi_lector en solo lectura
+OK    la contraseña de bi_lector no aparece en la página ni en /api/estado
+
+Navegador (Playwright, Python del sistema):
+  · respondida (consultar_kpi; 2 llamada(s); 0.0 s)
+  · respondida (cobertura_regiones; 2 llamada(s); 0.0 s)
+  · respondida (cobertura_regiones; 2 llamada(s); 0.0 s)
+  · respondida (evolucion_kpi; 2 llamada(s); 0.0 s)
+  · respondida (ficha_kpi; 2 llamada(s); 0.0 s)
+  · respondida (comunas; 2 llamada(s); 0.0 s)
+  · respondida (sin consultas; 1 llamada(s); 0.0 s)
+  · respondida (sin consultas; 1 llamada(s); 0.0 s)
+  · error: Se agotó la cuota DIARIA gratuita de modelo-simulado. Se renueva a medianoche, hora del Pacífico (05:00 en Chile en verano). Mientras tanto se puede usar otro modelo con --modelo. (sin consultas; 0 llamada(s); 0.0 s)
+  · respondida (cobertura_regiones; 2 llamada(s); 0.0 s)
+OK    el panel lateral muestra los 5 KPI leídos de la base
+OK    la cabecera muestra la base y el usuario de solo lectura
+OK    IND01: la tarjeta dibuja 65.8 %, el mismo valor del panel lateral
+OK    la cifra del texto del modelo coincide con la tarjeta dibujada por el programa
+OK    el estado de la meta va con ícono y texto (no solo color)
+OK    la pregunta aparece como burbuja del usuario
+OK    dibuja las 16 regiones
+OK    5 barras bajo el umbral = 5 regiones que nombra el texto
+OK    las barras se dibujan con su ancho
+OK    al pasar el mouse, el tooltip muestra el detalle de la región
+OK    el bloque «Origen» muestra el SQL ejecutado sobre bi.v_region_corte
+OK    cada SQL tiene su botón para copiar
+OK    RM: la cifra dibujada (21) coincide con la del texto
+OK    IND02: gráfico de línea con 6 cortes y la meta
+OK    el gráfico responde al mouse con el valor del corte más cercano
+OK    el gráfico tiene su vista de tabla con los mismos cortes
+OK    la ficha del KPI se muestra como definición
+OK    Magallanes: 8 comunas listadas, igual que el total
+OK    fuera de alcance: no dibuja datos y el origen dice que no consultó la base
+OK    el HTML escrito en la pregunta se muestra como texto y no se ejecuta
+OK    cuota diaria agotada: aviso claro en la conversación
+OK    «Nueva conversación» limpia el chat y vuelve a la bienvenida
+OK    el campo de pregunta queda habilitado
+OK    en una pantalla de 390 px no hay desplazamiento horizontal
+OK    sin errores en la consola del navegador ni bloqueos de la política de contenido
+
+Resultado: 36 de 36 controles OK
+TODO OK

@@ -1,0 +1,305 @@
+# Ensayo completo de la demostración (entorno aislado farmacias_demo) — 2026-12-05 22:17
+# Producción (etl_farmacias_final, 5433/8080) siguió encendida durante todo el ensayo.
+
+==================== demo.ps1 limpiar  (22:17:13)
+ Container farmacias_demo-airflow-dag-processor-1 Stopping 
+ Container farmacias_demo-airflow-scheduler-1 Stopping 
+ Container farmacias_demo-airflow-apiserver-1 Stopping 
+ Container farmacias_demo-airflow-dag-processor-1 Stopped 
+ Container farmacias_demo-airflow-dag-processor-1 Removing 
+ Container farmacias_demo-airflow-dag-processor-1 Removed 
+ Container farmacias_demo-airflow-scheduler-1 Stopped 
+ Container farmacias_demo-airflow-scheduler-1 Removing 
+ Container farmacias_demo-airflow-scheduler-1 Removed 
+ Container farmacias_demo-airflow-apiserver-1 Stopped 
+ Container farmacias_demo-airflow-apiserver-1 Removing 
+ Container farmacias_demo-airflow-apiserver-1 Removed 
+ Container farmacias_demo-airflow-init-1 Stopping 
+ Container farmacias_demo-airflow-init-1 Stopped 
+ Container farmacias_demo-airflow-init-1 Removing 
+ Container farmacias_demo-airflow-init-1 Removed 
+ Container farmacias_demo-postgres-1 Stopping 
+ Container farmacias_demo-postgres-1 Stopped 
+ Container farmacias_demo-postgres-1 Removing 
+ Container farmacias_demo-postgres-1 Removed 
+ Volume farmacias_demo_postgres-db-volume Removing 
+ Network farmacias_demo_default Removing 
+ Volume farmacias_demo_postgres-db-volume Removed 
+ Network farmacias_demo_default Removed 
+NAMES                                         STATUS
+etl_farmacias_final-airflow-apiserver-1       Up 5 hours (healthy)
+etl_farmacias_final-airflow-dag-processor-1   Up 5 hours (healthy)
+etl_farmacias_final-airflow-scheduler-1       Up 5 hours (healthy)
+etl_farmacias_final-postgres-1                Up 5 hours (healthy)
+---- fin de «limpiar» en 4 s
+
+==================== demo.ps1 preparar  (22:17:17)
+ Network farmacias_demo_default Creating 
+ Volume farmacias_demo_postgres-db-volume Creating 
+ Volume farmacias_demo_postgres-db-volume Creating 
+ Network farmacias_demo_default Creating 
+ Volume farmacias_demo_postgres-db-volume Created 
+ Volume farmacias_demo_postgres-db-volume Created 
+ Network farmacias_demo_default Created 
+ Network farmacias_demo_default Created 
+ Container farmacias_demo-postgres-1 Creating 
+ Container farmacias_demo-postgres-1 Created 
+ Container farmacias_demo-airflow-init-1 Creating 
+ Container farmacias_demo-airflow-init-1 Created 
+ Container farmacias_demo-airflow-scheduler-1 Creating 
+ Container farmacias_demo-airflow-dag-processor-1 Creating 
+ Container farmacias_demo-airflow-apiserver-1 Creating 
+ Container farmacias_demo-airflow-apiserver-1 Created 
+ Container farmacias_demo-airflow-scheduler-1 Created 
+ Container farmacias_demo-airflow-dag-processor-1 Created 
+ Container farmacias_demo-postgres-1 Starting 
+ Container farmacias_demo-postgres-1 Started 
+ Container farmacias_demo-postgres-1 Waiting 
+ Container farmacias_demo-postgres-1 Healthy 
+ Container farmacias_demo-airflow-init-1 Starting 
+ Container farmacias_demo-airflow-init-1 Started 
+ Container farmacias_demo-airflow-init-1 Waiting 
+ Container farmacias_demo-airflow-init-1 Waiting 
+ Container farmacias_demo-postgres-1 Waiting 
+ Container farmacias_demo-postgres-1 Waiting 
+ Container farmacias_demo-airflow-init-1 Waiting 
+ Container farmacias_demo-postgres-1 Waiting 
+ Container farmacias_demo-postgres-1 Healthy 
+ Container farmacias_demo-postgres-1 Healthy 
+ Container farmacias_demo-postgres-1 Healthy 
+ Container farmacias_demo-airflow-init-1 Exited 
+ Container farmacias_demo-airflow-scheduler-1 Starting 
+ Container farmacias_demo-airflow-init-1 Exited 
+ Container farmacias_demo-airflow-apiserver-1 Starting 
+ Container farmacias_demo-airflow-init-1 Exited 
+ Container farmacias_demo-airflow-dag-processor-1 Starting 
+ Container farmacias_demo-airflow-apiserver-1 Started 
+ Container farmacias_demo-airflow-scheduler-1 Started 
+ Container farmacias_demo-airflow-dag-processor-1 Started 
+D:\lal\Escritorio\05_Proyectos\etl-farmacias-final\entregables\evaluacion_3\demo\preparar_base_demo.py:10: SyntaxWarning: invalid escape sequence '\.'
+  .\.venv\Scripts\python.exe entregables\evaluacion_3\demo\preparar_base_demo.py
+2026-12-05 22:17:59,218 INFO src.database.connection: DDL aplicado (versión 7ac79d4fb710): 01_schemas.sql, 02_raw.sql, 03_staging.sql, 04_dw.sql, 05_mart.sql, 06_indicadores.sql, 07_auditoria.sql
+Rol bi_lector creado.
+Rol bi_lector: atributos, contraseña y ajustes de sesión actualizados.
+Esquema bi, vistas y permisos aplicados (una transacción): 01_esquema_bi.sql, 02_vistas_bi.sql, 03_permisos_bi.sql
+
+(a) Conectado como bi_lector
+  [OK] sesión de bi_lector — usuario=bi_lector, superusuario=off
+  [OK] solo lectura por defecto — transaction_read_only=on, search_path=bi
+  [OK] lee bi.v_corte — 0 filas
+  [OK] lee bi.v_region — 1 filas
+  [OK] lee bi.v_territorio — 1 filas
+  [OK] lee bi.v_kpi_valor — 0 filas
+  [OK] lee bi.v_kpi_ficha — 5 filas
+  [OK] lee bi.v_comuna_corte — 0 filas
+  [OK] lee bi.v_region_corte — 0 filas
+  [OK] lee bi.v_establecimiento_corte — 0 filas
+  [OK] lee bi.v_ejecucion_etl — 0 filas
+  [OK] lee bi.v_actualizacion — 1 filas
+  [OK] NO lee mart.indicador_valor — rechazado: InsufficientPrivilege
+  [OK] NO lee dw.fact_establecimiento_diario — rechazado: InsufficientPrivilege
+  [OK] NO lee staging.minsal_establecimiento — rechazado: InsufficientPrivilege
+  [OK] NO lee raw.api_respuesta — rechazado: InsufficientPrivilege
+  [OK] NO lee audit.etl_audit — rechazado: InsufficientPrivilege
+  [OK] NO ejecuta mart.calcular_indicadores — rechazado: InsufficientPrivilege
+  [OK] NO escribe con la sesión por defecto — rechazado: ReadOnlySqlTransaction
+  [OK] NO crea tablas en bi (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+  [OK] NO crea tablas en public (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+  [OK] NO crea tablas temporales (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+
+(b) Consistencia de las vistas con las tablas de la E2 (como dueño, solo lectura)
+  [OK] v_kpi_valor tiene todas las filas de mart.indicador_valor — esperado=0, obtenido=0
+  [OK] v_kpi_valor copia valor, numerador, denominador y cumple_meta sin cambios — esperado=0, obtenido=0
+  [OK] brecha_pp >= 0 exactamente cuando cumple la meta — esperado=0, obtenido=0
+  [OK] region_minima de IND03 es la región cuyo % es el valor de IND03 — esperado=0, obtenido=0
+  [OK] IND01 recalculado desde v_comuna_corte = valor oficial (lo que hará Qlik) — esperado=0, obtenido=0
+  [OK] IND04 recalculado desde v_comuna_corte = valor oficial — esperado=0, obtenido=0
+  [OK] IND05 recalculado desde v_establecimiento_corte = valor oficial — esperado=0, obtenido=0
+  [OK] v_comuna_corte = mart.establecimientos_comuna (filas) — esperado=0, obtenido=0
+  [OK] v_region_corte = mart.establecimientos_region (filas) — esperado=0, obtenido=0
+  [OK] v_establecimiento_corte = dw.fact_establecimiento_diario (filas) — esperado=0, obtenido=0
+  [OK] cada hecho encuentra sus atributos del mismo día en staging — esperado=0, obtenido=0
+  [OK] v_corte tiene un corte por fecha con hechos — esperado=0, obtenido=0
+  [OK] cada corte tiene la hora de su foto de locales y de turnos — esperado=0, obtenido=0
+  [OK] todas las regiones tienen nombre corto y orden norte-sur — esperado=0, obtenido=0
+  [OK] v_territorio = dw.dim_territorio (filas) — esperado=1, obtenido=1
+  [OK] v_kpi_ficha: una ficha completa por KPI (ningún campo vacío) — esperado=5, obtenido=5
+  [OK] v_actualizacion: último corte = última fecha con hechos — esperado=None, obtenido=None
+
+Resultado: TODO OK
+Base de la demostración: DbParams(host='127.0.0.1', port=5434, dbname='farmacias', user='etl_farmacias')
+DDL de la E2 aplicado: 01_schemas.sql, 02_raw.sql, 03_staging.sql, 04_dw.sql, 05_mart.sql, 06_indicadores.sql, 07_auditoria.sql
+Hechos en dw.fact_establecimiento_diario: 0 (debe ser 0 antes de ejecutar el ETL)
+
+Capa BI (esquema bi + rol bi_lector):
+D:\lal\Escritorio\05_Proyectos\etl-farmacias-final\entregables\evaluacion_3\demo\crear_app_demo.py:13: SyntaxWarning: invalid escape sequence '\.'
+  .\.venv\Scripts\python.exe entregables\evaluacion_3\demo\crear_app_demo.py [--solo-recargar]
+App abierta: C:\Users\Alex\Documents\Qlik\Sense\Apps\Farmacias Chile DAR - DEMO.qvf
+
+[1] Script de carga y recarga
+  [OK] recarga desde PostgreSQL (conexión farmacias_bi_demo) — log: C:\Users\Alex\Documents\Qlik\Sense\Log\Script\Farmacias Chile DAR - DEMO.20261205T221825.811-0300.E1BD40DA940186C69E51.log
+  [OK] sin claves sintéticas
+  [OK] sin referencias circulares (tablas sueltas)
+  [OK] Corte: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] KPI_Valor: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] KPI_Ficha: filas en Qlik = filas en PostgreSQL — Qlik=5, SQL=5
+  [OK] Ficha_Detalle: filas en Qlik = filas en PostgreSQL — Qlik=80, SQL=80
+  [OK] Territorio: filas en Qlik = filas en PostgreSQL — Qlik=1, SQL=1
+  [OK] Comuna_Corte: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] Region_Corte: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] Establecimiento_Corte: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] Enlace: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] Ejecucion_ETL: filas en Qlik = filas en PostgreSQL — Qlik=0, SQL=0
+  [OK] Actualizacion: filas en Qlik = filas en PostgreSQL — Qlik=1, SQL=1
+  [OK] no hay tablas inesperadas en el modelo
+  (app guardada tras la etapa «carga»)
+
+[2] Medidas maestras
+  [OK] medida maestra «Comunas» — valor sin filtros = 0
+  [OK] medida maestra «Comunas con establecimientos» — valor sin filtros = 0
+  [OK] medida maestra «Cobertura comunal (%)» — valor sin filtros = -
+  [OK] medida maestra «Comunas con oferta sin turno vigente» — valor sin filtros = 0
+  [OK] medida maestra «Cobertura de turnos (%)» — valor sin filtros = -
+  [OK] medida maestra «Establecimientos» — valor sin filtros = 0
+  [OK] medida maestra «Turnos vigentes» — valor sin filtros = 0
+  (app guardada tras la etapa «maestros»)
+
+[3] Hojas Dashboard, Analysis, Reporting y Fichas
+  hoja «Dashboard · ¿Cómo está la oferta farmacéutica en el último corte?»: 14 objetos
+  hoja «Analysis · ¿Dónde están las brechas y se repiten entre cortes?»: 14 objetos
+  hoja «Reporting · Registros que respaldan los indicadores»: 14 objetos
+  hoja «Fichas de KPI · Definición de cada indicador»: 10 objetos
+  [OK] los 52 objetos calculan sin error en el motor
+  (base sin KPI calculados: se omite la comparación con SQL)
+  (app guardada tras la etapa «hojas»)
+
+Resultado: TODO OK
+App de la demostración ya existe: C:\Users\Alex\Documents\Qlik\Sense\Apps\Farmacias Chile DAR - DEMO.qvf
+Conexión «farmacias_bi_demo» actualizada (127.0.0.1:5434, bi_lector).
+
+## consulta
+  vista                          | filas
+  -------------------------------+------
+  bi.v_corte                     | 0    
+  bi.v_kpi_valor                 | 0    
+  bi.v_region_corte              | 0    
+  bi.v_comuna_corte              | 0    
+  bi.v_establecimiento_corte     | 0    
+  bi.v_ejecucion_etl             | 0    
+  bi.v_territorio (catálogo DPA) | 1    
+  (7 filas)
+
+## consulta
+  codigo | valor | meta_texto | estado_meta
+  -------+-------+------------+------------
+  (0 filas)
+---- fin de «preparar» en 71 s
+(capturas del estado vacío en evidencia\demo\1_antes_vacio)
+
+==================== demo.ps1 estado  (22:19:23)
+
+## consulta
+  vista                          | filas
+  -------------------------------+------
+  bi.v_corte                     | 0    
+  bi.v_kpi_valor                 | 0    
+  bi.v_region_corte              | 0    
+  bi.v_comuna_corte              | 0    
+  bi.v_establecimiento_corte     | 0    
+  bi.v_ejecucion_etl             | 0    
+  bi.v_territorio (catálogo DPA) | 1    
+  (7 filas)
+
+## consulta
+  codigo | valor | meta_texto | estado_meta
+  -------+-------+------------+------------
+  (0 filas)
+---- fin de «estado» en 1 s
+
+==================== demo.ps1 etl  (22:19:24)
+dag_id     | run_id                                   | state   | run_after                        | logical_date              | start_date                       | end_date                        
+===========+==========================================+=========+==================================+===========================+==================================+=================================
+etl_minsal | manual__2026-12-06T01:19:39.371389+00:00 | success | 2026-12-06T01:19:39.371389+00:00 |                           | 2026-12-06T01:19:50.860841+00:00 | 2026-12-06T01:20:01.973113+00:00
+etl_minsal | scheduled__2026-12-05T11:00:00+00:00     | success | 2026-12-05T11:00:00+00:00        | 2026-12-05T11:00:00+00:00 | 2026-12-06T01:19:34.935540+00:00 | 2026-12-06T01:19:50.820524+00:00
+                                                                                                                                                                                                    
+dag_id               | run_id                                          | state   | run_after                        | logical_date | start_date                       | end_date                        
+=====================+=================================================+=========+==================================+==============+==================================+=================================
+calcular_indicadores | asset_triggered__2026-12-06T01:20:01.816958+00: | success | 2026-12-06T01:20:01.816958+00:00 |              | 2026-12-06T01:20:01.960015+00:00 | 2026-12-06T01:20:06.266248+00:00
+                     | 00_Gss8w18a                                     |         |                                  |              |                                  |                                 
+calcular_indicadores | asset_triggered__2026-12-06T01:19:51.743974+00: | success | 2026-12-06T01:19:51.743974+00:00 |              | 2026-12-06T01:19:55.819436+00:00 | 2026-12-06T01:20:00.872981+00:00
+                     | 00_V2d923tw                                     |         |                                  |              |                                  |                                 
+calcular_indicadores | asset_triggered__2026-12-06T01:19:50.456309+00: | success | 2026-12-06T01:19:50.456309+00:00 |              | 2026-12-06T01:19:50.799730+00:00 | 2026-12-06T01:19:55.753309+00:00
+                     | 00_w7QEcwbQ                                     |         |                                  |              |                                  |                                 
+calcular_indicadores | asset_triggered__2026-12-06T01:19:44.309630+00: | success | 2026-12-06T01:19:44.309630+00:00 |              | 2026-12-06T01:19:45.054888+00:00 | 2026-12-06T01:19:46.293585+00:00
+                     | 00_o0B3EVuO                                     |         |                                  |              |                                  |                                 
+                                                                                                                                                                                                        
+
+## consulta
+  vista                          | filas
+  -------------------------------+------
+  bi.v_corte                     | 1    
+  bi.v_kpi_valor                 | 5    
+  bi.v_region_corte              | 16   
+  bi.v_comuna_corte              | 345  
+  bi.v_establecimiento_corte     | 1717 
+  bi.v_ejecucion_etl             | 8    
+  bi.v_territorio (catálogo DPA) | 346  
+  (7 filas)
+
+## consulta
+  codigo | valor  | meta_texto | estado_meta
+  -------+--------+------------+------------
+  IND01  | 62.61  | ≥ 90 %     | No cumple  
+  IND02  | 71.87  | ≤ 50 %     | No cumple  
+  IND03  | 9.52   | ≥ 50 %     | No cumple  
+  IND04  | 61.57  | ≥ 80 %     | No cumple  
+  IND05  | 100.00 | ≥ 98 %     | Cumple     
+  (5 filas)
+---- fin de «etl» en 64 s
+
+==================== demo.ps1 recargar  (22:20:29)
+D:\lal\Escritorio\05_Proyectos\etl-farmacias-final\entregables\evaluacion_3\demo\crear_app_demo.py:13: SyntaxWarning: invalid escape sequence '\.'
+  .\.venv\Scripts\python.exe entregables\evaluacion_3\demo\crear_app_demo.py [--solo-recargar]
+App abierta: C:\Users\Alex\Documents\Qlik\Sense\Apps\Farmacias Chile DAR - DEMO.qvf
+
+[1] Script de carga y recarga
+  [OK] recarga desde PostgreSQL (conexión farmacias_bi_demo) — log: C:\Users\Alex\Documents\Qlik\Sense\Log\Script\Farmacias Chile DAR - DEMO.20261205T222031.727-0300.A67C48AE3AB9BE74D111.log
+  [OK] sin claves sintéticas
+  [OK] sin referencias circulares (tablas sueltas)
+  [OK] Corte: filas en Qlik = filas en PostgreSQL — Qlik=1, SQL=1
+  [OK] KPI_Valor: filas en Qlik = filas en PostgreSQL — Qlik=5, SQL=5
+  [OK] KPI_Ficha: filas en Qlik = filas en PostgreSQL — Qlik=5, SQL=5
+  [OK] Ficha_Detalle: filas en Qlik = filas en PostgreSQL — Qlik=80, SQL=80
+  [OK] Territorio: filas en Qlik = filas en PostgreSQL — Qlik=346, SQL=346
+  [OK] Comuna_Corte: filas en Qlik = filas en PostgreSQL — Qlik=345, SQL=345
+  [OK] Region_Corte: filas en Qlik = filas en PostgreSQL — Qlik=16, SQL=16
+  [OK] Establecimiento_Corte: filas en Qlik = filas en PostgreSQL — Qlik=1717, SQL=1717
+  [OK] Enlace: filas en Qlik = filas en PostgreSQL — Qlik=345, SQL=345
+  [OK] Ejecucion_ETL: filas en Qlik = filas en PostgreSQL — Qlik=8, SQL=8
+  [OK] Actualizacion: filas en Qlik = filas en PostgreSQL — Qlik=1, SQL=1
+  [OK] no hay tablas inesperadas en el modelo
+  (app guardada tras la etapa «carga»)
+
+[3] Hojas Dashboard, Analysis, Reporting y Fichas
+  hoja «Dashboard · ¿Cómo está la oferta farmacéutica en el último corte?»: 14 objetos
+  hoja «Analysis · ¿Dónde están las brechas y se repiten entre cortes?»: 14 objetos
+  hoja «Reporting · Registros que respaldan los indicadores»: 14 objetos
+  hoja «Fichas de KPI · Definición de cada indicador»: 10 objetos
+  [OK] los 52 objetos calculan sin error en el motor
+  [OK] tarjeta IND01 = SQL (valor, formato y color) — Qlik='62,61 %', límite de color=2 (rojo); SQL=62,61 % cumple=0
+  [OK] tarjeta IND02 = SQL (valor, formato y color) — Qlik='71,87 %', límite de color=2 (rojo); SQL=71,87 % cumple=0
+  [OK] tarjeta IND03 = SQL (valor, formato y color) — Qlik='9,52 %', límite de color=2 (rojo); SQL=9,52 % cumple=0
+  [OK] tarjeta IND04 = SQL (valor, formato y color) — Qlik='61,57 %', límite de color=2 (rojo); SQL=61,57 % cumple=0
+  [OK] tarjeta IND05 = SQL (valor, formato y color) — Qlik='100,00 %', límite de color=-1 (verde); SQL=100,00 % cumple=1
+  [OK] encabezado de «e3-hoja-dashboard» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 22:19 h  ·  recarga de Qlik 05-12-2026 22:20  ·  1 corte c'
+  [OK] encabezado de «e3-hoja-analysis» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 22:19 h  ·  recarga de Qlik 05-12-2026 22:20  ·  1 corte c'
+  [OK] encabezado de «e3-hoja-reporting» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 22:19 h  ·  recarga de Qlik 05-12-2026 22:20  ·  1 corte c'
+  [OK] encabezado de «e3-hoja-fichas» muestra el último corte — 'Corte mostrado: 05-12-2026 (sáb)  ·  foto de turnos 22:19 h  ·  recarga de Qlik 05-12-2026 22:20  ·  1 corte c'
+  [OK] ninguna región sin valor en el gráfico de cobertura
+  [OK] cobertura por región (16 barras) = mart.establecimientos_region — 16 regiones iguales
+  [OK] curva de concentración: % acumulado en la comuna 35 = IND02 — Qlik=71.87, IND02=71.87
+  (app guardada tras la etapa «hojas»)
+
+Resultado: TODO OK
+---- fin de «recargar» en 4 s
+(capturas después del ETL en evidencia\demo\2_despues_etl)

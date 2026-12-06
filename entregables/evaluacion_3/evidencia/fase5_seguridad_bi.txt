@@ -1,0 +1,47 @@
+# Prueba A (Fase 5): conexión y permisos del usuario BI en la base de producción — 2026-12-05 22:22
+# .venv/Scripts/python.exe entregables/evaluacion_3/scripts/preparar_bi.py --solo-verificar
+
+(a) Conectado como bi_lector
+  [OK] sesión de bi_lector — usuario=bi_lector, superusuario=off
+  [OK] solo lectura por defecto — transaction_read_only=on, search_path=bi
+  [OK] lee bi.v_corte — 5 filas
+  [OK] lee bi.v_region — 17 filas
+  [OK] lee bi.v_territorio — 346 filas
+  [OK] lee bi.v_kpi_valor — 25 filas
+  [OK] lee bi.v_kpi_ficha — 5 filas
+  [OK] lee bi.v_comuna_corte — 1725 filas
+  [OK] lee bi.v_region_corte — 80 filas
+  [OK] lee bi.v_establecimiento_corte — 9039 filas
+  [OK] lee bi.v_ejecucion_etl — 49 filas
+  [OK] lee bi.v_actualizacion — 1 filas
+  [OK] NO lee mart.indicador_valor — rechazado: InsufficientPrivilege
+  [OK] NO lee dw.fact_establecimiento_diario — rechazado: InsufficientPrivilege
+  [OK] NO lee staging.minsal_establecimiento — rechazado: InsufficientPrivilege
+  [OK] NO lee raw.api_respuesta — rechazado: InsufficientPrivilege
+  [OK] NO lee audit.etl_audit — rechazado: InsufficientPrivilege
+  [OK] NO ejecuta mart.calcular_indicadores — rechazado: InsufficientPrivilege
+  [OK] NO escribe con la sesión por defecto — rechazado: ReadOnlySqlTransaction
+  [OK] NO crea tablas en bi (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+  [OK] NO crea tablas en public (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+  [OK] NO crea tablas temporales (aun pidiendo READ WRITE) — rechazado: InsufficientPrivilege
+
+(b) Consistencia de las vistas con las tablas de la E2 (como dueño, solo lectura)
+  [OK] v_kpi_valor tiene todas las filas de mart.indicador_valor — esperado=25, obtenido=25
+  [OK] v_kpi_valor copia valor, numerador, denominador y cumple_meta sin cambios — esperado=25, obtenido=25
+  [OK] brecha_pp >= 0 exactamente cuando cumple la meta — esperado=0, obtenido=0
+  [OK] region_minima de IND03 es la región cuyo % es el valor de IND03 — esperado=5, obtenido=5
+  [OK] IND01 recalculado desde v_comuna_corte = valor oficial (lo que hará Qlik) — esperado=5, obtenido=5
+  [OK] IND04 recalculado desde v_comuna_corte = valor oficial — esperado=5, obtenido=5
+  [OK] IND05 recalculado desde v_establecimiento_corte = valor oficial — esperado=5, obtenido=5
+  [OK] v_comuna_corte = mart.establecimientos_comuna (filas) — esperado=1725, obtenido=1725
+  [OK] v_region_corte = mart.establecimientos_region (filas) — esperado=80, obtenido=80
+  [OK] v_establecimiento_corte = dw.fact_establecimiento_diario (filas) — esperado=9039, obtenido=9039
+  [OK] cada hecho encuentra sus atributos del mismo día en staging — esperado=0, obtenido=0
+  [OK] v_corte tiene un corte por fecha con hechos — esperado=5, obtenido=5
+  [OK] cada corte tiene la hora de su foto de locales y de turnos — esperado=0, obtenido=0
+  [OK] todas las regiones tienen nombre corto y orden norte-sur — esperado=0, obtenido=0
+  [OK] v_territorio = dw.dim_territorio (filas) — esperado=346, obtenido=346
+  [OK] v_kpi_ficha: una ficha completa por KPI (ningún campo vacío) — esperado=5, obtenido=5
+  [OK] v_actualizacion: último corte = última fecha con hechos — esperado=2026-12-05, obtenido=2026-12-05
+
+Resultado: TODO OK

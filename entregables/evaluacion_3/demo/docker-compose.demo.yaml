@@ -1,0 +1,38 @@
+# Entorno AISLADO para la demostración de la Evaluación 3 (ETL en vivo -> Qlik Sense).
+#
+# Se usa SOLO junto al docker-compose.yaml de la E2 y con OTRO nombre de proyecto:
+#   docker compose -p farmacias_demo -f docker-compose.yaml -f entregables/evaluacion_3/demo/docker-compose.demo.yaml up -d
+# (lo hace entregables/evaluacion_3/demo/demo.ps1). Con otro nombre de proyecto Docker crea contenedores, red y VOLUMEN
+# propios (farmacias_demo_postgres-db-volume, vacío): la base de producción (etl_farmacias_final) no se toca y puede
+# seguir encendida al mismo tiempo.
+#
+# Diferencias con producción (las rutas son relativas al primer archivo, la raíz del proyecto):
+#   - PostgreSQL en 127.0.0.1:5434 (producción: 5433) y Airflow en 127.0.0.1:8081 (producción: 8080).
+#   - Logs y evidencia de Airflow en entregables/evaluacion_3/demo/runtime/ (no se mezclan con los de producción).
+#   - Mismo código, mismos DAGs, mismo DDL y mismas credenciales (.env): es el ETL de la E2 sin cambios.
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5434:5432"
+
+  airflow-apiserver:
+    ports: !override
+      - "127.0.0.1:8081:8080"
+    volumes:
+      - ./entregables/evaluacion_3/demo/runtime/logs:/opt/airflow/logs
+      - ./entregables/evaluacion_3/demo/runtime/evidence:/opt/airflow/project/evidence
+
+  airflow-scheduler:
+    volumes:
+      - ./entregables/evaluacion_3/demo/runtime/logs:/opt/airflow/logs
+      - ./entregables/evaluacion_3/demo/runtime/evidence:/opt/airflow/project/evidence
+
+  airflow-dag-processor:
+    volumes:
+      - ./entregables/evaluacion_3/demo/runtime/logs:/opt/airflow/logs
+      - ./entregables/evaluacion_3/demo/runtime/evidence:/opt/airflow/project/evidence
+
+  airflow-init:
+    volumes:
+      - ./entregables/evaluacion_3/demo/runtime/logs:/opt/airflow/logs
+      - ./entregables/evaluacion_3/demo/runtime/evidence:/opt/airflow/project/evidence
